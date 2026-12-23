@@ -319,6 +319,7 @@
       margin-bottom: 12px;
       min-height: 18px;
       color: var(--accent-red);
+      line-height: 1.4;
     }
     .auth-msg.ok { color: var(--accent-green); }
 
@@ -499,7 +500,7 @@
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
       flex-wrap: wrap;
-      padding-right: 165px; /* space for FPS/Ping overlay */
+      padding-right: 165px;
     }
     @media (max-width: 720px) {
       .ws-toolbar { padding-right: 14px; padding-top: 46px; }
@@ -637,7 +638,7 @@
             <button class="seg-btn" id="tabRegister" type="button" role="tab" aria-selected="false">Tạo tài khoản</button>
           </div>
 
-          <form id="authForm" autocomplete="off">
+          <form id="authForm" autocomplete="off" novalidate>
             <div class="field">
               <label for="authUser">Tên tài khoản</label>
               <input class="input" id="authUser" type="text" placeholder="Nhập username (vd: vipuser)" required minlength="3" />
@@ -661,7 +662,7 @@
           </form>
 
           <p style="font-size:11.5px; color:var(--text-secondary); margin-top:14px; text-align:center; line-height:1.45;">
-            Dữ liệu tài khoản demo được băm SHA-256 và lưu cục bộ trong <code>localStorage</code>. Không lưu mật khẩu plain text cứng trong mã nguồn.
+            Tài khoản demo lưu cục bộ trong <code>localStorage</code> (SHA-256 khi có HTTPS/localhost, fallback hash khi mở <code>file://</code>).
           </p>
         </div>
       </div>
@@ -669,7 +670,6 @@
 
     <!-- 2. DASHBOARD VIEW -->
     <main class="dashboard-view" id="dashboardView">
-      <!-- Logged in bar -->
       <div class="user-bar">
         <div class="user-info">
           <div class="avatar" id="userAvatar">V</div>
@@ -706,4 +706,5 @@
               </div>
               <div class="step" data-step="2">
                 <div class="step-index">2</div>
-                <div>Gửi yêu cầu cấp máy (A
+                <div>Gửi yêu cầu cấp máy (API / Demo)</div>
+             
