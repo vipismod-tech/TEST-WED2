@@ -41,8 +41,8 @@
             flex-direction: column;
             overflow-x: hidden;
             background-image:
-                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12), transparent 35%),
-                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08), transparent 35%);
+                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 35%);
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -51,31 +51,36 @@
 
         #toast-container {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            max-width: 90vw;
+            width: min(92vw, 420px);
+            pointer-events: none;
         }
         .toast {
-            background: rgba(24, 24, 27, 0.96);
+            background: rgba(24, 24, 27, 0.98);
             backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: var(--text-primary);
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-radius: 12px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 10px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            transition: all 0.25s ease;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+            transition: opacity 0.25s ease, transform 0.25s ease;
         }
+        .toast.success { border-color: rgba(16, 185, 129, 0.45); }
         .toast.success i { color: var(--success); }
+        .toast.error { border-color: rgba(239, 68, 68, 0.5); }
         .toast.error i { color: var(--danger); }
+        .toast.info { border-color: rgba(99, 102, 241, 0.45); }
         .toast.info i { color: var(--accent); }
 
         .hidden { display: none !important; }
@@ -91,12 +96,12 @@
         .auth-card {
             width: 100%;
             max-width: 420px;
-            background: rgba(18, 18, 23, 0.9);
+            background: rgba(18, 18, 23, 0.92);
             backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: 24px;
             padding: 36px 28px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
         }
         .auth-logo {
             width: 56px;
@@ -196,8 +201,18 @@
         .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+        .auth-feedback {
+            margin-top: 12px;
+            font-size: 13px;
+            text-align: center;
+            min-height: 18px;
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .auth-feedback.ok { color: var(--success); }
+
         .storage-note {
-            margin-top: 14px;
+            margin-top: 10px;
             font-size: 12px;
             color: var(--warning);
             text-align: center;
@@ -218,7 +233,7 @@
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(9, 9, 11, 0.85);
+            background: rgba(9, 9, 11, 0.88);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-color);
             padding: 14px 20px;
@@ -231,7 +246,7 @@
         .header-user {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: var(--bg-card);
             padding: 6px 12px;
             border-radius: 30px;
@@ -313,7 +328,7 @@
 
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(18, 18, 23, 0.94); backdrop-filter: blur(18px);
+            background: rgba(18, 18, 23, 0.95); backdrop-filter: blur(18px);
             border-top: 1px solid var(--border-color);
             display: flex; justify-content: space-around; align-items: center;
             padding: 8px 6px; z-index: 50;
@@ -342,11 +357,11 @@
             <p class="auth-subtitle">Đăng nhập để tiếp tục sử dụng dịch vụ</p>
 
             <div class="auth-tabs">
-                <button type="button" class="auth-tab active" id="tab-login-btn">Đăng nhập</button>
-                <button type="button" class="auth-tab" id="tab-register-btn">Đăng ký</button>
+                <button type="button" class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Đăng nhập</button>
+                <button type="button" class="auth-tab" id="tab-register-btn" onclick="switchAuthTab('register')">Đăng ký</button>
             </div>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" onsubmit="event.preventDefault(); handleLogin(); return false;" novalidate>
                 <div class="form-group">
                     <label class="form-label" for="login-username">Tên đăng nhập</label>
                     <div class="input-wrapper">
@@ -361,12 +376,12 @@
                         <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password">
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-full" style="margin-top: 8px;">
+                <button type="button" id="btn-login-submit" onclick="handleLogin()" class="btn btn-primary w-full" style="margin-top: 8px;">
                     <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
                 </button>
             </form>
 
-            <form id="register-form" class="hidden" novalidate>
+            <form id="register-form" class="hidden" onsubmit="event.preventDefault(); handleRegister(); return false;" novalidate>
                 <div class="form-group">
                     <label class="form-label" for="reg-username">Tên đăng nhập</label>
                     <div class="input-wrapper">
@@ -388,14 +403,16 @@
                         <input type="password" id="reg-confirm" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-full" style="margin-top: 8px;">
+                <button type="button" id="btn-register-submit" onclick="handleRegister()" class="btn btn-primary w-full" style="margin-top: 8px;">
                     <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
                 </button>
             </form>
 
+            <div id="auth-feedback" class="auth-feedback"></div>
+
             <div id="storage-warning" class="storage-note hidden">
-                <span>Trình duyệt đang chặn lưu trữ cục bộ (chế độ tạm thời).</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-storage">Khôi phục dữ liệu</button>
+                <span>Đang dùng bộ nhớ tạm (storage bị chặn).</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-storage" onclick="resetCorruptedStorage()">Khôi phục dữ liệu</button>
             </div>
         </div>
     </section>
@@ -420,7 +437,7 @@
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-cart-plus"></i> Tạo đơn hàng mới</h2>
                     </div>
-                    <form id="order-form" novalidate>
+                    <form id="order-form" onsubmit="event.preventDefault(); handleCreateOrder(); return false;" novalidate>
                         <div class="grid-2">
                             <div class="form-group">
                                 <label class="form-label" for="order-item">Tên mục cần đặt</label>
@@ -433,4 +450,720 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="order-game-pass">Mật khẩu game</label>
-                            <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoả
+                            <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoản game">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="order-note">Ghi chú</label>
+                            <textarea id="order-note" class="form-control" placeholder="Nhập yêu cầu thêm, thời gian mong muốn hoặc tài khoản đăng nhập game..."></textarea>
+                        </div>
+                        <button type="button" onclick="handleCreateOrder()" class="btn btn-primary w-full">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi đơn ngay
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Đơn hàng đã đặt</h2>
+                        <span id="order-visibility-label" style="font-size: 12px; color: var(--text-secondary);">Chỉ hiển thị đơn của bạn</span>
+                    </div>
+                    <div id="user-orders-list"></div>
+                </div>
+            </div>
+
+            <div id="panel-account" class="tab-panel">
+                <div class="card profile-hero">
+                    <div class="avatar-circle" id="profile-avatar">U</div>
+                    <h2 id="profile-username" style="font-size: 22px; font-weight: 700;">Username</h2>
+                    <p id="profile-role-text" style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Thành viên</p>
+
+                    <div class="points-display">
+                        <div style="text-align: left;">
+                            <div style="font-size: 13px; color: var(--text-secondary);">Số điểm tích lũy hiện tại</div>
+                            <div class="points-value" id="profile-points">0</div>
+                        </div>
+                        <button type="button" id="btn-checkin" onclick="handleDailyCheckin()" class="btn btn-success">
+                            <i class="fa-solid fa-calendar-check"></i> Điểm danh hàng ngày (+10)
+                        </button>
+                    </div>
+
+                    <div id="checkin-status" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;"></div>
+
+                    <button type="button" id="btn-logout" onclick="handleLogout()" class="btn btn-danger w-full">
+                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất tài khoản
+                    </button>
+                </div>
+            </div>
+
+            <div id="panel-contact" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-headset"></i> Kênh hỗ trợ trực tiếp</h2>
+                    </div>
+                    <div class="grid-2">
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <div class="contact-icon icon-tiktok"><i class="fa-brands fa-tiktok"></i></div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">TikTok</div>
+                                    <div style="font-size: 16px; font-weight: 700;">h.phongkkk123</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('h.phongkkk123', 'TikTok')"><i class="fa-regular fa-copy"></i></button>
+                                <a href="https://www.tiktok.com/@h.phongkkk123" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <div class="contact-icon icon-telegram"><i class="fa-brands fa-telegram"></i></div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Telegram</div>
+                                    <div style="font-size: 16px; font-weight: 700;">vipismod</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('vipismod', 'Telegram')"><i class="fa-regular fa-copy"></i></button>
+                                <a href="https://t.me/vipismod" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-chat" class="tab-panel">
+                <div class="card-header" style="margin-bottom: 12px;">
+                    <h2 class="card-title"><i class="fa-solid fa-comments"></i> Chat Online (Proxy)</h2>
+                    <span style="font-size: 12px; color: var(--success); display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Đang đồng bộ trực tuyến
+                    </span>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <form class="chat-input-area" id="chat-form" onsubmit="event.preventDefault(); handleSendChat(); return false;" novalidate>
+                        <input type="text" id="chat-input" class="form-control" placeholder="Nhập tin nhắn gửi tới mọi người..." autocomplete="off">
+                        <button type="button" onclick="handleSendChat()" class="btn btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="panel-admin" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Quản lý toàn bộ tài khoản</h2>
+                        <span class="badge-admin" id="admin-user-count">0 tài khoản</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tên tài khoản</th>
+                                    <th>Vai trò</th>
+                                    <th>Số điểm</th>
+                                    <th>Điểm danh gần nhất</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-boxes-stacked"></i> Toàn bộ đơn hàng hệ thống</h2>
+                        <span class="badge-points" id="admin-order-count">0 đơn hàng</span>
+                    </div>
+                    <div id="admin-orders-list"></div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button type="button" class="nav-item active" data-tab="order" onclick="switchAppTab('order')">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span>Đặt đơn</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="account" onclick="switchAppTab('account')">
+                <i class="fa-solid fa-user-circle"></i>
+                <span>Tài khoản</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="contact" onclick="switchAppTab('contact')">
+                <i class="fa-solid fa-headset"></i>
+                <span>Liên hệ</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="chat" onclick="switchAppTab('chat')">
+                <i class="fa-solid fa-comments"></i>
+                <span>Chat Online</span>
+            </button>
+            <button type="button" class="nav-item hidden" id="nav-admin-btn" data-tab="admin" onclick="switchAppTab('admin')">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Admin Panel</span>
+            </button>
+        </nav>
+    </section>
+
+    <script>
+        const DB_KEYS = {
+            USERS: 'proxy_app_users_v1',
+            ORDERS: 'proxy_app_orders_v1',
+            CHATS: 'proxy_app_chats_v1',
+            SESSION: 'proxy_app_session_v1'
+        };
+
+        const _SYS_ROOT_U = 'admin';
+        const _SYS_ROOT_P = 'demigodliy';
+
+        const memoryStore = new Map();
+        let storageAvailable = true;
+        let broadcastChannel = null;
+
+        try {
+            if ('BroadcastChannel' in window) {
+                broadcastChannel = new BroadcastChannel('proxy_app_sync_v1');
+                broadcastChannel.onmessage = () => renderAppState();
+            }
+        } catch (e) {}
+
+        function setAuthFeedback(msg, isOk = false) {
+            const el = document.getElementById('auth-feedback');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.toggle('ok', Boolean(isOk));
+        }
+
+        function checkStorageAvailable() {
+            try {
+                const k = '__storage_test__';
+                window.localStorage.setItem(k, '1');
+                window.localStorage.removeItem(k);
+                storageAvailable = true;
+            } catch (e) {
+                storageAvailable = false;
+                const warn = document.getElementById('storage-warning');
+                if (warn) warn.classList.remove('hidden');
+            }
+        }
+
+        function getStorage(key, fallback) {
+            try {
+                if (storageAvailable) {
+                    const raw = window.localStorage.getItem(key);
+                    if (raw !== null) return JSON.parse(raw);
+                }
+            } catch (e) {
+                storageAvailable = false;
+            }
+            if (memoryStore.has(key)) return memoryStore.get(key);
+            return fallback;
+        }
+
+        function setStorage(key, value) {
+            memoryStore.set(key, value);
+            try {
+                if (storageAvailable) {
+                    window.localStorage.setItem(key, JSON.stringify(value));
+                }
+            } catch (e) {
+                storageAvailable = false;
+                const warn = document.getElementById('storage-warning');
+                if (warn) warn.classList.remove('hidden');
+            }
+            try {
+                if (broadcastChannel) broadcastChannel.postMessage({ key });
+            } catch (e) {}
+        }
+
+        function removeStorage(key) {
+            memoryStore.delete(key);
+            try {
+                if (storageAvailable) window.localStorage.removeItem(key);
+            } catch (e) {}
+        }
+
+        function initDatabase() {
+            let users = getStorage(DB_KEYS.USERS, []);
+            if (!Array.isArray(users)) users = [];
+            if (!users.some(u => u && u.username === _SYS_ROOT_U)) {
+                users.push({
+                    username: _SYS_ROOT_U,
+                    password: _SYS_ROOT_P,
+                    role: 'admin',
+                    points: 9999,
+                    lastCheckin: null,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            setStorage(DB_KEYS.USERS, users);
+
+            let orders = getStorage(DB_KEYS.ORDERS, []);
+            if (!Array.isArray(orders)) orders = [];
+            setStorage(DB_KEYS.ORDERS, orders);
+
+            let chats = getStorage(DB_KEYS.CHATS, null);
+            if (!Array.isArray(chats)) {
+                chats = [{
+                    id: Date.now(),
+                    sender: 'Hệ thống',
+                    role: 'system',
+                    text: 'Chào mừng mọi người đến với kênh Chat Online (Proxy)!',
+                    time: formatTime(new Date())
+                }];
+            }
+            setStorage(DB_KEYS.CHATS, chats);
+        }
+
+        function resetCorruptedStorage() {
+            Object.values(DB_KEYS).forEach(removeStorage);
+            initDatabase();
+            setAuthFeedback('Đã khôi phục lại bộ nhớ dữ liệu.', true);
+            showToast('Đã khôi phục lại bộ nhớ dữ liệu.', 'info');
+            renderAppState();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatTime(dateObj) {
+            return dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' +
+                   dateObj.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function copyText(text, label) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(`Đã sao chép ${label}: ${text}`, 'success'))
+                    .catch(() => showToast(`Copy thủ công ${label}: ${text}`, 'info'));
+            } else {
+                showToast(`Copy thủ công ${label}: ${text}`, 'info');
+            }
+        }
+
+        function getCurrentSession() {
+            return getStorage(DB_KEYS.SESSION, null);
+        }
+
+        function getCurrentUser() {
+            const username = getCurrentSession();
+            if (!username) return null;
+            const users = getStorage(DB_KEYS.USERS, []);
+            return users.find(u => u && u.username === username) || null;
+        }
+
+        function switchAuthTab(tab) {
+            setAuthFeedback('');
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.classList.add('active');
+                regBtn.classList.remove('active');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                loginBtn.classList.remove('active');
+                regBtn.classList.add('active');
+            }
+        }
+
+        function handleRegister() {
+            try {
+                const username = document.getElementById('reg-username').value.trim();
+                const password = document.getElementById('reg-password').value;
+                const confirm = document.getElementById('reg-confirm').value;
+
+                if (username.length < 3) {
+                    setAuthFeedback('Tên đăng nhập phải có ít nhất 3 ký tự!');
+                    return showToast('Tên đăng nhập phải có ít nhất 3 ký tự!', 'error');
+                }
+                if (password.length < 4) {
+                    setAuthFeedback('Mật khẩu phải có ít nhất 4 ký tự!');
+                    return showToast('Mật khẩu phải có ít nhất 4 ký tự!', 'error');
+                }
+                if (password !== confirm) {
+                    setAuthFeedback('Mật khẩu xác nhận không khớp!');
+                    return showToast('Mật khẩu xác nhận không khớp!', 'error');
+                }
+
+                const users = getStorage(DB_KEYS.USERS, []);
+                if (users.some(u => u && u.username.toLowerCase() === username.toLowerCase())) {
+                    setAuthFeedback('Tên đăng nhập này đã tồn tại!');
+                    return showToast('Tên đăng nhập này đã tồn tại!', 'error');
+                }
+
+                users.push({
+                    username,
+                    password,
+                    role: 'user',
+                    points: 0,
+                    lastCheckin: null,
+                    createdAt: new Date().toISOString()
+                });
+                setStorage(DB_KEYS.USERS, users);
+
+                document.getElementById('register-form').reset();
+                switchAuthTab('login');
+                document.getElementById('login-username').value = username;
+                setAuthFeedback('Đăng ký thành công! Hãy nhập mật khẩu và đăng nhập.', true);
+                showToast('Đăng ký tài khoản thành công! Hãy đăng nhập.', 'success');
+            } catch (err) {
+                setAuthFeedback('Lỗi khi tạo tài khoản: ' + err.message);
+                showToast('Không thể tạo tài khoản!', 'error');
+            }
+        }
+
+        function handleLogin() {
+            try {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+
+                if (!username || !password) {
+                    setAuthFeedback('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!');
+                    return showToast('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!', 'error');
+                }
+
+                initDatabase();
+                const users = getStorage(DB_KEYS.USERS, []);
+                const user = users.find(u =>
+                    u &&
+                    (u.username === username || (u.role !== 'admin' && u.username.toLowerCase() === username.toLowerCase())) &&
+                    u.password === password
+                );
+
+                if (!user) {
+                    setAuthFeedback('Sai tên đăng nhập hoặc mật khẩu (nếu chưa có tài khoản, hãy sang tab Đăng ký).');
+                    return showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
+                }
+
+                setStorage(DB_KEYS.SESSION, user.username);
+                setAuthFeedback('');
+                document.getElementById('login-form').reset();
+                showToast(`Xin chào, ${user.username}!`, 'success');
+                renderAppState();
+            } catch (err) {
+                setAuthFeedback('Lỗi đăng nhập: ' + err.message);
+                showToast('Không thể đăng nhập!', 'error');
+            }
+        }
+
+        function handleLogout() {
+            removeStorage(DB_KEYS.SESSION);
+            setAuthFeedback('Đã đăng xuất thành công.', true);
+            showToast('Đã đăng xuất thành công.', 'info');
+            renderAppState();
+        }
+
+        function renderAppState() {
+            const user = getCurrentUser();
+            const authScreen = document.getElementById('auth-screen');
+            const appScreen = document.getElementById('app-screen');
+            const navAdminBtn = document.getElementById('nav-admin-btn');
+            const panelAdmin = document.getElementById('panel-admin');
+            const roleBadge = document.getElementById('header-role-badge');
+
+            if (!user) {
+                authScreen.classList.remove('hidden');
+                appScreen.classList.add('hidden');
+                return;
+            }
+
+            authScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+
+            document.getElementById('header-username').textContent = user.username;
+            document.getElementById('header-points').textContent = user.points;
+            document.getElementById('profile-username').textContent = user.username;
+            document.getElementById('profile-avatar').textContent = user.username.charAt(0).toUpperCase();
+            document.getElementById('profile-points').textContent = user.points;
+
+            const isAdmin = user.role === 'admin' && user.username === _SYS_ROOT_U;
+            if (isAdmin) {
+                roleBadge.classList.remove('hidden');
+                navAdminBtn.classList.remove('hidden');
+                panelAdmin.classList.remove('hidden');
+                document.getElementById('profile-role-text').textContent = 'Quản trị viên (Admin)';
+                document.getElementById('order-visibility-label').textContent = 'Đang xem toàn bộ đơn hàng (Quyền Admin)';
+            } else {
+                roleBadge.classList.add('hidden');
+                navAdminBtn.classList.add('hidden');
+                panelAdmin.classList.add('hidden');
+                document.getElementById('profile-role-text').textContent = 'Thành viên';
+                document.getElementById('order-visibility-label').textContent = 'Chỉ hiển thị đơn của bạn';
+                if (panelAdmin.classList.contains('active')) switchAppTab('order');
+            }
+
+            const today = getTodayStr();
+            const btnCheckin = document.getElementById('btn-checkin');
+            const checkinStatus = document.getElementById('checkin-status');
+            if (user.lastCheckin === today) {
+                btnCheckin.disabled = true;
+                btnCheckin.innerHTML = `<i class="fa-solid fa-check"></i> Đã điểm danh hôm nay`;
+                checkinStatus.textContent = 'Bạn đã nhận +10 điểm hôm nay. Vui lòng quay lại vào ngày mai!';
+            } else {
+                btnCheckin.disabled = false;
+                btnCheckin.innerHTML = `<i class="fa-solid fa-calendar-check"></i> Điểm danh hàng ngày (+10)`;
+                checkinStatus.textContent = 'Điểm danh mỗi ngày để nhận ngay 10 điểm thưởng miễn phí.';
+            }
+
+            renderUserOrders();
+            renderChatMessages();
+            if (isAdmin) renderAdminPanel();
+        }
+
+        function switchAppTab(tabName) {
+            const user = getCurrentUser();
+            if (tabName === 'admin' && (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U)) return;
+
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+            const targetPanel = document.getElementById(`panel-${tabName}`);
+            const targetBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+            if (targetPanel) targetPanel.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active');
+            if (tabName === 'chat') scrollChatBottom();
+        }
+
+        function handleCreateOrder() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const itemName = document.getElementById('order-item').value.trim();
+            const gameName = document.getElementById('order-game').value.trim();
+            const gamePass = document.getElementById('order-game-pass').value.trim();
+            const note = document.getElementById('order-note').value.trim();
+
+            if (!itemName || !gameName || !gamePass) {
+                return showToast('Vui lòng nhập đầy đủ tên mục, tên game và mật khẩu game!', 'error');
+            }
+
+            const orders = getStorage(DB_KEYS.ORDERS, []);
+            orders.unshift({
+                id: 'DH' + Date.now().toString().slice(-6),
+                username: user.username,
+                itemName,
+                gameName,
+                gamePass,
+                note: note || 'Không có ghi chú',
+                time: formatTime(new Date())
+            });
+            setStorage(DB_KEYS.ORDERS, orders);
+
+            document.getElementById('order-form').reset();
+            showToast('Gửi đơn hàng thành công! Đã chuyển đến Admin.', 'success');
+            renderUserOrders();
+            if (user.role === 'admin') renderAdminPanel();
+        }
+
+        function renderUserOrders() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const container = document.getElementById('user-orders-list');
+            const orders = getStorage(DB_KEYS.ORDERS, []);
+
+            const visibleOrders = (user.role === 'admin' && user.username === _SYS_ROOT_U)
+                ? orders
+                : orders.filter(o => o.username === user.username);
+
+            if (visibleOrders.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào được đặt.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = visibleOrders.map(o => `
+                <div class="order-item">
+                    <div class="order-top">
+                        <div>
+                            <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
+                            <div style="font-size: 12px; color: var(--accent); margin-top: 2px;">Người đặt: ${escapeHTML(o.username)}</div>
+                        </div>
+                        <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
+                    </div>
+                    <div class="order-details">
+                        <span><strong>Game:</strong> ${escapeHTML(o.gameName)}</span>
+                        <span><strong>Mật khẩu:</strong> ${escapeHTML(o.gamePass)}</span>
+                        <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleDailyCheckin() {
+            const current = getCurrentUser();
+            if (!current) return;
+            const today = getTodayStr();
+            if (current.lastCheckin === today) return showToast('Hôm nay bạn đã điểm danh rồi!', 'error');
+
+            const users = getStorage(DB_KEYS.USERS, []);
+            const idx = users.findIndex(u => u.username === current.username);
+            if (idx !== -1) {
+                users[idx].points += 10;
+                users[idx].lastCheckin = today;
+                setStorage(DB_KEYS.USERS, users);
+                showToast('Điểm danh thành công! Bạn nhận được +10 điểm.', 'success');
+                renderAppState();
+            }
+        }
+
+        function handleSendChat() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chats = getStorage(DB_KEYS.CHATS, []);
+            chats.push({ id: Date.now(), sender: user.username, role: user.role, text, time: formatTime(new Date()) });
+            setStorage(DB_KEYS.CHATS, chats);
+
+            input.value = '';
+            renderChatMessages();
+            scrollChatBottom();
+        }
+
+        function renderChatMessages() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const container = document.getElementById('chat-messages');
+            const chats = getStorage(DB_KEYS.CHATS, []);
+
+            container.innerHTML = chats.map(m => {
+                const isMine = m.sender === user.username;
+                const roleTag = m.role === 'admin' ? ' <span style="color:#f87171;">[Admin]</span>' : '';
+                return `
+                    <div class="chat-bubble ${isMine ? 'mine' : ''}">
+                        <div class="chat-meta"><span>${escapeHTML(m.sender)}${roleTag}</span><span>• ${escapeHTML(m.time)}</span></div>
+                        <div class="chat-text">${escapeHTML(m.text)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function scrollChatBottom() {
+            const container = document.getElementById('chat-messages');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderAdminPanel() {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U) return;
+
+            const users = getStorage(DB_KEYS.USERS, []);
+            document.getElementById('admin-user-count').textContent = `${users.length} tài khoản`;
+            const tbody = document.getElementById('admin-users-tbody');
+
+            tbody.innerHTML = users.map(u => {
+                const isSelfAdmin = u.username === _SYS_ROOT_U;
+                return `
+                    <tr>
+                        <td><strong>${escapeHTML(u.username)}</strong></td>
+                        <td>${u.role === 'admin' ? '<span class="badge-admin">Admin</span>' : 'User'}</td>
+                        <td><span style="color: var(--success); font-weight: 700;">${u.points}</span></td>
+                        <td style="color: var(--text-secondary);">${u.lastCheckin ? escapeHTML(u.lastCheckin) : 'Chưa điểm danh'}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button type="button" class="btn btn-success btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', 10)">+10</button>
+                                <button type="button" class="btn btn-warning btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', -10)">-10</button>
+                                ${isSelfAdmin ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${escapeHTML(u.username)}')"><i class="fa-solid fa-trash"></i></button>`}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const orders = getStorage(DB_KEYS.ORDERS, []);
+            document.getElementById('admin-order-count').textContent = `${orders.length} đơn hàng`;
+            const orderContainer = document.getElementById('admin-orders-list');
+
+            if (orders.length === 0) {
+                orderContainer.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Chưa có đơn hàng nào gửi về hệ thống.</p></div>`;
+                return;
+            }
+
+            orderContainer.innerHTML = orders.map(o => `
+                <div class="order-item">
+                    <div class="order-top">
+                        <div>
+                            <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
+                            <div style="font-size: 13px; color: var(--warning); font-weight: 600; margin-top: 2px;">
+                                <i class="fa-regular fa-user"></i> Người đặt: ${escapeHTML(o.username)}
+                            </div>
+                        </div>
+                        <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
+                    </div>
+                    <div class="order-details">
+                        <span><strong>Tên game:</strong> ${escapeHTML(o.gameName)}</span>
+                        <span><strong>Mật khẩu game:</strong> ${escapeHTML(o.gamePass)}</span>
+                        <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adminAdjustPoints(username, delta) {
+            const users = getStorage(DB_KEYS.USERS, []);
+            const idx = users.findIndex(u => u.username === username);
+            if (idx === -1) return;
+            users[idx].points = Math.max(0, users[idx].points + delta);
+            setStorage(DB_KEYS.USERS, users);
+            showToast(`Đã ${delta > 0 ? 'cộng' : 'trừ'} ${Math.abs(delta)} điểm cho ${username}`, 'success');
+            renderAppState();
+        }
+
+        function adminDeleteUser(username) {
+            if (username === _SYS_ROOT_U) return;
+            if (!confirm(`Xóa tài khoản "${username}"?`)) return;
+            const users = getStorage(DB_KEYS.USERS, []).filter(u => u.username !== username);
+            setStorage(DB_KEYS.USERS, users);
+            showToast(`Đã xóa tài khoản ${username}`, 'info');
+            renderAppState();
+        }
+
+        window.onerror = function (msg) {
+            setAuthFeedback('Lỗi script: ' + msg);
+            showToast('Có lỗi JS xảy ra, xem thông báo bên dưới form.', 'error');
+        };
+
+        window.addEventListener('storage', (e) => {
+            if (Object.values(DB_KEYS).includes(e.key)) renderAppState();
+        });
+
+        checkStorageAvailable();
+        initDatabase();
+        renderAppState();
+    </script>
+</body>
+</html>
