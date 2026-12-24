@@ -305,6 +305,17 @@
         .order-time { font-size: 11px; color: var(--text-secondary); }
         .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; font-size: 13px; color: var(--text-secondary); }
         .order-details strong { color: var(--text-primary); }
+        .order-contact-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
 
         .profile-hero { text-align: center; padding: 16px 8px; }
         .avatar-circle {
@@ -514,9 +525,15 @@
                                 <input type="text" id="order-game" class="form-control" placeholder="VD: Blox Fruits, Free Fire...">
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label" for="order-game-pass">Mật khẩu game</label>
-                            <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoản game">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="order-game-pass">Mật khẩu game</label>
+                                <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoản game">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="order-contact">Liên hệ (Zalo / Telegram / TikTok / SĐT)</label>
+                                <input type="text" id="order-contact" class="form-control" placeholder="VD: @username, Zalo 09xx, Link FB...">
+                            </div>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="order-note">Ghi chú</label>
@@ -1049,16 +1066,17 @@
             const itemName = document.getElementById('order-item').value.trim();
             const gameName = document.getElementById('order-game').value.trim();
             const gamePass = document.getElementById('order-game-pass').value.trim();
+            const contact = document.getElementById('order-contact').value.trim();
             const note = document.getElementById('order-note').value.trim();
 
-            if (!itemName || !gameName || !gamePass) {
-                return showToast('Vui lòng nhập đầy đủ tên mục, tên game và mật khẩu game!', 'error');
+            if (!itemName || !gameName || !gamePass || !contact) {
+                return showToast('Vui lòng nhập đầy đủ tên mục, tên game, mật khẩu game và liên hệ!', 'error');
             }
 
             const newOrder = {
                 id: 'DH' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
                 username: user.username,
-                itemName, gameName, gamePass,
+                itemName, gameName, gamePass, contact,
                 note: note || 'Không có ghi chú',
                 time: formatTime(new Date())
             };
@@ -1086,7 +1104,9 @@
                 container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào.</p></div>`;
                 return;
             }
-            container.innerHTML = visible.map(o => `
+            container.innerHTML = visible.map(o => {
+                const contactVal = o.contact || 'Chưa cung cấp';
+                return `
                 <div class="order-item">
                     <div class="order-top">
                         <div>
@@ -1100,8 +1120,13 @@
                         <span><strong>Mật khẩu:</strong> ${escapeHTML(o.gamePass)}</span>
                         <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
                     </div>
+                    <div class="order-contact-row">
+                        <span><i class="fa-solid fa-address-book" style="color:var(--accent-2);"></i> <strong>Liên hệ:</strong> ${escapeHTML(contactVal)}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${escapeHTML(contactVal)}', 'Liên hệ đơn')"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         /* ĐIỂM DANH */
@@ -1203,7 +1228,9 @@
                 oc.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Chưa có đơn hàng nào từ thành viên.</p></div>`;
                 return;
             }
-            oc.innerHTML = orders.map(o => `
+            oc.innerHTML = orders.map(o => {
+                const contactVal = o.contact || 'Chưa cung cấp';
+                return `
                 <div class="order-item">
                     <div class="order-top">
                         <div>
@@ -1219,8 +1246,13 @@
                         <span><strong>Mật khẩu game:</strong> ${escapeHTML(o.gamePass)}</span>
                         <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
                     </div>
+                    <div class="order-contact-row">
+                        <span><i class="fa-solid fa-address-book" style="color:var(--warning);"></i> <strong>Liên hệ thông báo:</strong> ${escapeHTML(contactVal)}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${escapeHTML(contactVal)}', 'Liên hệ khách')"><i class="fa-regular fa-copy"></i> Copy liên hệ</button>
+                    </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         async function adminAdjustPoints(username, delta) {
