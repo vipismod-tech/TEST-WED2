@@ -521,8 +521,8 @@
                                 <input type="text" id="order-item" class="form-control" placeholder="VD: Cày thuê rank, Nạp gói...">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="order-game">Tên game</label>
-                                <input type="text" id="order-game" class="form-control" placeholder="VD: Blox Fruits, Free Fire...">
+                                <label class="form-label" for="order-game">Name game (acc)</label>
+                                <input type="text" id="order-game" class="form-control" placeholder="VD : acc1">
                             </div>
                         </div>
                         <div class="grid-2">
@@ -1070,7 +1070,7 @@
             const note = document.getElementById('order-note').value.trim();
 
             if (!itemName || !gameName || !gamePass || !contact) {
-                return showToast('Vui lòng nhập đầy đủ tên mục, tên game, mật khẩu game và liên hệ!', 'error');
+                return showToast('Vui lòng nhập đầy đủ tên mục, Name game (acc), mật khẩu game và liên hệ!', 'error');
             }
 
             const newOrder = {
@@ -1116,7 +1116,7 @@
                         <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
                     </div>
                     <div class="order-details">
-                        <span><strong>Game:</strong> ${escapeHTML(o.gameName)}</span>
+                        <span><strong>Name game (acc):</strong> ${escapeHTML(o.gameName)}</span>
                         <span><strong>Mật khẩu:</strong> ${escapeHTML(o.gamePass)}</span>
                         <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
                     </div>
@@ -1242,7 +1242,7 @@
                         <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
                     </div>
                     <div class="order-details">
-                        <span><strong>Tên game:</strong> ${escapeHTML(o.gameName)}</span>
+                        <span><strong>Name game (acc):</strong> ${escapeHTML(o.gameName)}</span>
                         <span><strong>Mật khẩu game:</strong> ${escapeHTML(o.gamePass)}</span>
                         <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
                     </div>
