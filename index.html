@@ -92,7 +92,6 @@
         .hidden { display: none !important; }
         .w-full { width: 100%; }
 
-        /* Auth Screen */
         #auth-screen {
             min-height: 100vh;
             display: flex;
@@ -227,7 +226,6 @@
         }
         .auth-feedback.ok { color: var(--success); }
 
-        /* App Layout */
         #app-screen {
             display: flex;
             flex-direction: column;
@@ -349,7 +347,6 @@
         .icon-tiktok { background: #000; border: 1px solid rgba(255,255,255,0.2); }
         .icon-telegram { background: #0088cc; }
 
-        /* Chat Online Proxy */
         .chat-container {
             display: flex; flex-direction: column;
             height: 62vh; min-height: 400px;
@@ -385,14 +382,12 @@
             display: flex; gap: 8px;
         }
 
-        /* Admin Tables */
         .table-responsive { width: 100%; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13px; }
         th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
         th { color: var(--text-secondary); font-weight: 700; background: rgba(255,255,255,0.03); }
         .action-btns { display: flex; gap: 6px; }
 
-        /* Bottom Nav iOS Glass */
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0;
             background: rgba(12, 12, 20, 0.92);
@@ -508,7 +503,6 @@
         </header>
 
         <main class="main-content">
-            <!-- ĐẶT ĐƠN -->
             <div id="panel-order" class="tab-panel active">
                 <div class="card">
                     <div class="card-header">
@@ -554,7 +548,6 @@
                 </div>
             </div>
 
-            <!-- TÀI KHOẢN -->
             <div id="panel-account" class="tab-panel">
                 <div class="card profile-hero">
                     <div class="avatar-circle" id="profile-avatar">U</div>
@@ -579,7 +572,6 @@
                 </div>
             </div>
 
-            <!-- LIÊN HỆ -->
             <div id="panel-contact" class="tab-panel">
                 <div class="card">
                     <div class="card-header">
@@ -617,7 +609,6 @@
                 </div>
             </div>
 
-            <!-- CHAT ONLINE PROXY -->
             <div id="panel-chat" class="tab-panel">
                 <div class="card-header" style="margin-bottom: 10px;">
                     <h2 class="card-title"><i class="fa-solid fa-comments"></i> Chat Online (Proxy)</h2>
@@ -636,7 +627,6 @@
                 </div>
             </div>
 
-            <!-- ADMIN PANEL -->
             <div id="panel-admin" class="tab-panel hidden">
                 <div class="card">
                     <div class="card-header">
@@ -698,23 +688,28 @@
 
     <script>
         /* =========================================================
-           CẤU HÌNH PROXY ĐỒNG BỘ ĐA THIẾT BỊ (ntfy.sh)
-           Tất cả user & admin cùng kết nối 1 kênh để thấy đơn/chat nhau
+           ĐA LUỒNG PROXY ĐỒNG BỘ (ntfy.sh chính + dự phòng + poll)
            ========================================================= */
-        const PROXY_CHANNEL = 'kaban_cloud_vipismod_sync_2026';
+        const PROXY_CHANNELS = [
+            'kaban_cloud_vipismod_sync_2026',
+            'kaban_cloud_vipismod_relay_v3'
+        ];
         const PROXY_BASE = 'https://ntfy.sh';
 
         const DB_KEYS = {
-            USERS: 'kaban_users_v2',
-            ORDERS: 'kaban_orders_v2',
-            CHATS: 'kaban_chats_v2',
-            SESSION: 'kaban_session_v2'
+            USERS: 'kaban_users_v3',
+            ORDERS: 'kaban_orders_v3',
+            CHATS: 'kaban_chats_v3',
+            SESSION: 'kaban_session_v3',
+            SEEN_IDS: 'kaban_seen_ids_v3'
         };
 
         const _SYS_ROOT_U = 'admin';
         const _SYS_ROOT_P = 'demigodliy';
 
         const memStore = new Map();
+        let pollTimer = null;
+        let sseList = [];
 
         function getStorage(key, fallback) {
             try {
@@ -758,27 +753,46 @@
                     time: formatTime(new Date())
                 }]);
             }
+            if (!Array.isArray(getStorage(DB_KEYS.SEEN_IDS, null))) setStorage(DB_KEYS.SEEN_IDS, []);
         }
 
-        /* Gửi sự kiện lên Proxy */
+        function markEventSeen(eventId) {
+            if (!eventId) return false;
+            const seen = getStorage(DB_KEYS.SEEN_IDS, []);
+            if (seen.includes(eventId)) return true;
+            seen.push(eventId);
+            if (seen.length > 500) seen.splice(0, seen.length - 500);
+            setStorage(DB_KEYS.SEEN_IDS, seen);
+            return false;
+        }
+
         async function pushToProxy(eventObj) {
-            try {
-                await fetch(`${PROXY_BASE}/${PROXY_CHANNEL}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-                    body: JSON.stringify(eventObj)
-                });
-                updateProxyStatus(true);
-            } catch (e) {
-                updateProxyStatus(false);
-            }
+            const payloadObj = { ...eventObj, _eid: eventObj._eid || ('ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)) };
+            markEventSeen(payloadObj._eid);
+            const body = JSON.stringify(payloadObj);
+
+            const results = await Promise.allSettled(
+                PROXY_CHANNELS.map(ch =>
+                    fetch(`${PROXY_BASE}/${ch}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain; charset=utf-8',
+                            'Title': 'KABAN_SYNC'
+                        },
+                        body
+                    })
+                )
+            );
+            const ok = results.some(r => r.status === 'fulfilled' && r.value && r.value.ok);
+            updateProxyStatus(ok);
+            return ok;
         }
 
-        /* Áp dụng dữ liệu nhận từ Proxy vào bộ nhớ cục bộ */
         function applyProxyEvent(ev) {
             if (!ev || !ev.type) return false;
-            let changed = false;
+            if (ev._eid && markEventSeen(ev._eid)) return false;
 
+            let changed = false;
             if (ev.type === 'register' && ev.user && ev.user.username) {
                 const users = getStorage(DB_KEYS.USERS, []);
                 if (!users.some(u => u.username.toLowerCase() === ev.user.username.toLowerCase())) {
@@ -820,50 +834,65 @@
             return changed;
         }
 
-        /* Tải lịch sử gần nhất từ Proxy */
-        async function syncFromProxy(showNotice = false) {
+        function parseProxyRow(rawLine) {
+            if (!rawLine || !rawLine.trim()) return false;
             try {
-                const res = await fetch(`${PROXY_BASE}/${PROXY_CHANNEL}/json?poll=1&since=all`);
-                if (!res.ok) throw new Error('Proxy busy');
-                const text = await res.text();
-                let changed = false;
-                text.split('\n').forEach(line => {
-                    if (!line.trim()) return;
+                const row = JSON.parse(rawLine);
+                if (row && row.event === 'message' && row.message) {
+                    return applyProxyEvent(JSON.parse(row.message));
+                }
+                if (row && row.message) {
+                    return applyProxyEvent(JSON.parse(row.message));
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function syncFromProxy(showNotice = false) {
+            let anyOk = false;
+            let changed = false;
+
+            await Promise.allSettled(
+                PROXY_CHANNELS.map(async (ch) => {
                     try {
-                        const row = JSON.parse(line);
-                        if (row.message) {
-                            const ev = JSON.parse(row.message);
-                            if (applyProxyEvent(ev)) changed = true;
-                        }
+                        const res = await fetch(`${PROXY_BASE}/${ch}/json?poll=1&since=48h`, { cache: 'no-store' });
+                        if (!res.ok) return;
+                        anyOk = true;
+                        const text = await res.text();
+                        text.split('\n').forEach(line => {
+                            if (parseProxyRow(line)) changed = true;
+                        });
                     } catch (e) {}
-                });
-                updateProxyStatus(true);
-                if (changed || showNotice) renderAppState();
-                if (showNotice) showToast('Đã đồng bộ dữ liệu mới nhất từ Proxy!', 'success');
-            } catch (e) {
-                updateProxyStatus(false);
-                if (showNotice) showToast('Không thể kết nối Proxy lúc này.', 'error');
+                })
+            );
+
+            updateProxyStatus(anyOk);
+            if (changed || showNotice) renderAppState();
+            if (showNotice) {
+                showToast(anyOk ? 'Đã đồng bộ dữ liệu mới nhất từ Proxy!' : 'Không thể kết nối Proxy lúc này.', anyOk ? 'success' : 'error');
             }
         }
 
-        /* Lắng nghe thời gian thực qua SSE */
         function connectProxyStream() {
-            try {
-                const es = new EventSource(`${PROXY_BASE}/${PROXY_CHANNEL}/sse`);
-                es.onopen = () => updateProxyStatus(true);
-                es.onmessage = (e) => {
-                    try {
-                        const row = JSON.parse(e.data);
-                        if (row.message) {
-                            const ev = JSON.parse(row.message);
-                            if (applyProxyEvent(ev)) renderAppState();
-                        }
-                    } catch (err) {}
-                };
-                es.onerror = () => updateProxyStatus(false);
-            } catch (e) {
-                updateProxyStatus(false);
-            }
+            sseList.forEach(es => { try { es.close(); } catch (e) {} });
+            sseList = [];
+
+            PROXY_CHANNELS.forEach(ch => {
+                try {
+                    const es = new EventSource(`${PROXY_BASE}/${ch}/sse?since=1m`);
+                    es.onopen = () => updateProxyStatus(true);
+                    es.onmessage = (e) => {
+                        if (parseProxyRow(e.data)) renderAppState();
+                    };
+                    es.onerror = () => {};
+                    sseList.push(es);
+                } catch (e) {}
+            });
+
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(() => {
+                syncFromProxy(false);
+            }, 4000);
         }
 
         function updateProxyStatus(online) {
@@ -873,7 +902,6 @@
             el.innerHTML = `<i class="fa-solid fa-circle" style="font-size: 7px;"></i> ${online ? 'Proxy Online' : 'Đang kết nối lại...'}`;
         }
 
-        /* TIỆN ÍCH */
         function showToast(msg, type = 'info') {
             const c = document.getElementById('toast-container');
             if (!c) return;
@@ -925,7 +953,6 @@
             return getStorage(DB_KEYS.USERS, []).find(u => u && u.username === username) || null;
         }
 
-        /* AUTH */
         function switchAuthTab(tab) {
             setAuthFeedback('');
             const isLogin = tab === 'login';
@@ -966,12 +993,14 @@
             showToast('Tạo tài khoản thành công!', 'success');
         }
 
-        function handleLogin() {
+        async function handleLogin() {
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value;
             if (!username || !password) { setAuthFeedback('Vui lòng nhập đầy đủ thông tin!'); return; }
 
             initDatabase();
+            await syncFromProxy(false);
+
             const users = getStorage(DB_KEYS.USERS, []);
             const user = users.find(u =>
                 u &&
@@ -988,7 +1017,6 @@
             document.getElementById('login-form').reset();
             showToast(`Xin chào, ${user.username}!`, 'success');
             renderAppState();
-            syncFromProxy(false);
         }
 
         function handleLogout() {
@@ -997,7 +1025,6 @@
             renderAppState();
         }
 
-        /* RENDER */
         function renderAppState() {
             const user = getCurrentUser();
             const authScreen = document.getElementById('auth-screen');
@@ -1059,7 +1086,6 @@
             if (tabName === 'chat') scrollChatBottom();
         }
 
-        /* ĐẶT ĐƠN */
         async function handleCreateOrder() {
             const user = getCurrentUser();
             if (!user) return;
@@ -1084,11 +1110,11 @@
             const orders = getStorage(DB_KEYS.ORDERS, []);
             orders.unshift(newOrder);
             setStorage(DB_KEYS.ORDERS, orders);
-            await pushToProxy({ type: 'order', order: newOrder });
-
             document.getElementById('order-form').reset();
-            showToast('Gửi đơn thành công! Đã đồng bộ tới Admin.', 'success');
             renderAppState();
+
+            const ok = await pushToProxy({ type: 'order', order: newOrder });
+            showToast(ok ? 'Gửi đơn thành công! Đã đồng bộ tới Admin.' : 'Đã lưu cục bộ, đang thử gửi lại qua Proxy...', ok ? 'success' : 'info');
         }
 
         function renderUserOrders() {
@@ -1129,7 +1155,6 @@
             }).join('');
         }
 
-        /* ĐIỂM DANH */
         async function handleDailyCheckin() {
             const current = getCurrentUser();
             if (!current) return;
@@ -1148,7 +1173,6 @@
             }
         }
 
-        /* CHAT ONLINE PROXY */
         async function handleSendChat() {
             const user = getCurrentUser();
             if (!user) return;
@@ -1157,7 +1181,7 @@
             if (!text) return;
 
             const newMsg = {
-                id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 sender: user.username,
                 role: user.role,
                 text,
@@ -1195,7 +1219,6 @@
             if (c) c.scrollTop = c.scrollHeight;
         }
 
-        /* ADMIN PANEL */
         function renderAdminPanel() {
             const user = getCurrentUser();
             if (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U) return;
@@ -1279,7 +1302,6 @@
             if (Object.values(DB_KEYS).includes(e.key)) renderAppState();
         });
 
-        // KHỞI CHẠY
         initDatabase();
         renderAppState();
         syncFromProxy(false);
