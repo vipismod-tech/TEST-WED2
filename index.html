@@ -40,25 +40,15 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12), transparent 35%),
                 radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08), transparent 35%);
         }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 10px;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
 
-        /* Toast Notifications */
         #toast-container {
             position: fixed;
             top: 20px;
@@ -70,7 +60,7 @@
             max-width: 90vw;
         }
         .toast {
-            background: rgba(24, 24, 27, 0.95);
+            background: rgba(24, 24, 27, 0.96);
             backdrop-filter: blur(12px);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
@@ -82,21 +72,15 @@
             align-items: center;
             gap: 10px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            animation: slideIn 0.3s ease forwards;
+            transition: all 0.25s ease;
         }
         .toast.success i { color: var(--success); }
         .toast.error i { color: var(--danger); }
         .toast.info i { color: var(--accent); }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(30px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
 
-        /* Utility */
         .hidden { display: none !important; }
         .w-full { width: 100%; }
 
-        /* Auth Screen */
         #auth-screen {
             min-height: 100vh;
             display: flex;
@@ -107,7 +91,7 @@
         .auth-card {
             width: 100%;
             max-width: 420px;
-            background: rgba(18, 18, 23, 0.85);
+            background: rgba(18, 18, 23, 0.9);
             backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: 24px;
@@ -127,18 +111,8 @@
             margin: 0 auto 20px;
             box-shadow: 0 8px 24px var(--accent-glow);
         }
-        .auth-title {
-            text-align: center;
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .auth-subtitle {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
+        .auth-title { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .auth-subtitle { text-align: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
         .auth-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -157,7 +131,7 @@
             font-size: 14px;
             border-radius: 9px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
         }
         .auth-tab.active {
             background: var(--accent);
@@ -165,20 +139,9 @@
             box-shadow: 0 4px 12px var(--accent-glow);
         }
 
-        /* Form Elements */
-        .form-group {
-            margin-bottom: 16px;
-        }
-        .form-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 7px;
-        }
-        .input-wrapper {
-            position: relative;
-        }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; }
+        .input-wrapper { position: relative; }
         .input-wrapper i {
             position: absolute;
             left: 14px;
@@ -198,19 +161,13 @@
             outline: none;
             transition: all 0.2s ease;
         }
-        .input-wrapper .form-control {
-            padding-left: 40px;
-        }
+        .input-wrapper .form-control { padding-left: 40px; }
         .form-control:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-glow);
         }
-        textarea.form-control {
-            resize: vertical;
-            min-height: 90px;
-        }
+        textarea.form-control { resize: vertical; min-height: 90px; }
 
-        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -223,6 +180,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
+            text-decoration: none;
         }
         .btn:active { transform: scale(0.98); }
         .btn-primary {
@@ -230,31 +188,37 @@
             color: #fff;
             box-shadow: 0 4px 15px var(--accent-glow);
         }
-        .btn-primary:hover {
-            opacity: 0.92;
-            box-shadow: 0 6px 20px var(--accent-glow);
-        }
         .btn-success { background: var(--success); color: #fff; }
         .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
         .btn-danger:hover { background: var(--danger); color: #fff; }
         .btn-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
         .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-secondary:hover { background: rgba(255,255,255,0.08); }
         .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Main App Layout */
+        .storage-note {
+            margin-top: 14px;
+            font-size: 12px;
+            color: var(--warning);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         #app-screen {
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            padding-bottom: 84px; /* Space for bottom nav */
+            padding-bottom: 84px;
         }
         .top-header {
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(9, 9, 11, 0.8);
+            background: rgba(9, 9, 11, 0.85);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-color);
             padding: 14px 20px;
@@ -262,17 +226,8 @@
             align-items: center;
             justify-content: space-between;
         }
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 16px;
-        }
-        .header-brand i {
-            color: var(--accent);
-            font-size: 20px;
-        }
+        .header-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+        .header-brand i { color: var(--accent); font-size: 20px; }
         .header-user {
             display: flex;
             align-items: center;
@@ -284,48 +239,19 @@
             font-size: 13px;
             font-weight: 600;
         }
-        .badge-points {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-        .badge-admin {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 11px;
-            text-transform: uppercase;
-        }
+        .badge-points { background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 2px 8px; border-radius: 20px; font-size: 12px; }
+        .badge-admin { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 2px 8px; border-radius: 20px; font-size: 11px; text-transform: uppercase; }
 
-        /* Content Container */
-        .main-content {
-            width: 100%;
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 24px 16px;
-            flex: 1;
-        }
-        .tab-panel {
-            display: none;
-            animation: fadeIn 0.25s ease;
-        }
+        .main-content { width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 16px; flex: 1; }
+        .tab-panel { display: none; }
         .tab-panel.active { display: block; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
 
-        /* Cards */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius);
             padding: 22px;
             margin-bottom: 20px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
         }
         .card-header {
             display: flex;
@@ -335,268 +261,73 @@
             flex-wrap: wrap;
             gap: 10px;
         }
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .card-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
         .card-title i { color: var(--accent); }
 
-        /* Grid */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-        @media (max-width: 768px) {
-            .grid-2 { grid-template-columns: 1fr; }
-        }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
-        /* Order List Items */
-        .order-item {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-            transition: border-color 0.2s;
-        }
-        .order-item:hover { border-color: rgba(99, 102, 241, 0.4); }
-        .order-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .order-name {
-            font-weight: 700;
-            font-size: 15px;
-            color: #fff;
-        }
-        .order-time {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-        .order-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 8px;
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
+        .order-item { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .order-name { font-weight: 700; font-size: 15px; color: #fff; }
+        .order-time { font-size: 12px; color: var(--text-secondary); }
+        .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; font-size: 13px; color: var(--text-secondary); }
         .order-details span strong { color: var(--text-primary); }
 
-        /* Profile Stats */
-        .profile-hero {
-            text-align: center;
-            padding: 20px 10px;
-        }
+        .profile-hero { text-align: center; padding: 20px 10px; }
         .avatar-circle {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
+            width: 80px; height: 80px; border-radius: 50%;
             background: linear-gradient(135deg, var(--accent), #ec4899);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            font-weight: 700;
-            color: #fff;
-            margin: 0 auto 14px;
-            box-shadow: 0 10px 25px var(--accent-glow);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: 700; color: #fff; margin: 0 auto 14px;
         }
         .points-display {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px;
-            margin: 20px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
+            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 20px; margin: 20px 0; display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
         }
-        .points-value {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--success);
-        }
+        .points-value { font-size: 32px; font-weight: 800; color: var(--success); }
 
-        /* Contact Cards */
         .contact-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            transition: transform 0.2s, border-color 0.2s;
+            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
         }
-        .contact-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent);
-        }
-        .contact-info {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .contact-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            color: #fff;
-        }
+        .contact-info { display: flex; align-items: center; gap: 14px; }
+        .contact-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
         .icon-tiktok { background: #000; border: 1px solid rgba(255,255,255,0.2); }
         .icon-telegram { background: #0088cc; }
 
-        /* Chat UI */
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            height: 62vh;
-            min-height: 400px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            overflow: hidden;
-        }
-        .chat-messages {
-            flex: 1;
-            padding: 18px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .chat-bubble {
-            max-width: 80%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            align-self: flex-start;
-        }
-        .chat-bubble.mine {
-            align-self: flex-end;
-            background: var(--accent);
-            border-color: transparent;
-            color: #fff;
-        }
-        .chat-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            margin-bottom: 4px;
-            opacity: 0.85;
-            font-weight: 600;
-        }
-        .chat-text {
-            font-size: 14px;
-            line-height: 1.45;
-            word-break: break-word;
-        }
-        .chat-input-area {
-            padding: 12px;
-            background: rgba(18, 18, 23, 0.95);
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 10px;
-        }
+        .chat-container { display: flex; flex-direction: column; height: 62vh; min-height: 400px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; }
+        .chat-messages { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-color); align-self: flex-start; }
+        .chat-bubble.mine { align-self: flex-end; background: var(--accent); border-color: transparent; color: #fff; }
+        .chat-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 4px; opacity: 0.85; font-weight: 600; }
+        .chat-text { font-size: 14px; line-height: 1.45; word-break: break-word; }
+        .chat-input-area { padding: 12px; background: rgba(18, 18, 23, 0.95); border-top: 1px solid var(--border-color); display: flex; gap: 10px; }
 
-        /* Admin Tables */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 12px 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-        th {
-            color: var(--text-secondary);
-            font-weight: 600;
-            background: rgba(255,255,255,0.02);
-        }
-        tr:hover td {
-            background: rgba(255,255,255,0.02);
-        }
-        .action-btns {
-            display: flex;
-            gap: 6px;
-            flex-wrap: nowrap;
-        }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 13px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-secondary); font-weight: 600; background: rgba(255,255,255,0.02); }
+        .action-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
 
-        /* Bottom Navigation Bar */
         .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(18, 18, 23, 0.92);
-            backdrop-filter: blur(18px);
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(18, 18, 23, 0.94); backdrop-filter: blur(18px);
             border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 8px 6px;
-            z-index: 50;
-            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 8px 6px; z-index: 50;
         }
         .nav-item {
-            flex: 1;
-            max-width: 130px;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            padding: 6px 4px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 600;
-            transition: all 0.2s ease;
+            flex: 1; max-width: 130px; background: transparent; border: none;
+            color: var(--text-secondary); display: flex; flex-direction: column;
+            align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px;
+            cursor: pointer; font-size: 11px; font-weight: 600;
         }
-        .nav-item i {
-            font-size: 18px;
-        }
-        .nav-item.active {
-            color: var(--accent);
-            background: rgba(99, 102, 241, 0.12);
-        }
-        .empty-state {
-            text-align: center;
-            padding: 36px 20px;
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-        .empty-state i {
-            font-size: 36px;
-            margin-bottom: 10px;
-            opacity: 0.4;
-        }
+        .nav-item i { font-size: 18px; }
+        .nav-item.active { color: var(--accent); background: rgba(99, 102, 241, 0.12); }
+        .empty-state { text-align: center; padding: 36px 20px; color: var(--text-secondary); font-size: 14px; }
+        .empty-state i { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
     </style>
 </head>
 <body>
@@ -606,31 +337,100 @@
     <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
     <section id="auth-screen">
         <div class="auth-card">
-            <div class="auth-logo">
-                <i class="fa-solid fa-layer-group"></i>
-            </div>
+            <div class="auth-logo"><i class="fa-solid fa-layer-group"></i></div>
             <h1 class="auth-title">Chào mừng trở lại</h1>
             <p class="auth-subtitle">Đăng nhập để tiếp tục sử dụng dịch vụ</p>
 
             <div class="auth-tabs">
-                <button type="button" class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Đăng nhập</button>
-                <button type="button" class="auth-tab" id="tab-register-btn" onclick="switchAuthTab('register')">Đăng ký</button>
+                <button type="button" class="auth-tab active" id="tab-login-btn">Đăng nhập</button>
+                <button type="button" class="auth-tab" id="tab-register-btn">Đăng ký</button>
             </div>
 
-            <!-- Form Đăng nhập -->
-            <form id="login-form" onsubmit="handleLogin(event)">
+            <form id="login-form" novalidate>
                 <div class="form-group">
-                    <label class="form-label">Tên đăng nhập</label>
+                    <label class="form-label" for="login-username">Tên đăng nhập</label>
                     <div class="input-wrapper">
                         <i class="fa-regular fa-user"></i>
-                        <input type="text" id="login-username" class="form-control" placeholder="Nhập tên đăng nhập" required autocomplete="username">
+                        <input type="text" id="login-username" class="form-control" placeholder="Nhập tên đăng nhập" autocomplete="username">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Mật khẩu</label>
+                    <label class="form-label" for="login-password">Mật khẩu</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+                        <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password">
                     </div>
                 </div>
-    
+                <button type="submit" class="btn btn-primary w-full" style="margin-top: 8px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+                </button>
+            </form>
+
+            <form id="register-form" class="hidden" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">Tên đăng nhập</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="reg-username" class="form-control" placeholder="Tạo tên đăng nhập" autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Mật khẩu</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="reg-password" class="form-control" placeholder="Tạo mật khẩu" autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Xác nhận mật khẩu</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="password" id="reg-confirm" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="margin-top: 8px;">
+                    <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
+                </button>
+            </form>
+
+            <div id="storage-warning" class="storage-note hidden">
+                <span>Trình duyệt đang chặn lưu trữ cục bộ (chế độ tạm thời).</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-storage">Khôi phục dữ liệu</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHÍNH SAU KHI ĐĂNG NHẬP -->
+    <section id="app-screen" class="hidden">
+        <header class="top-header">
+            <div class="header-brand">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Portal Dịch Vụ</span>
+            </div>
+            <div class="header-user">
+                <span id="header-username">User</span>
+                <span id="header-role-badge" class="badge-admin hidden">Admin</span>
+                <span class="badge-points"><i class="fa-solid fa-coins"></i> <span id="header-points">0</span></span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="panel-order" class="tab-panel active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-cart-plus"></i> Tạo đơn hàng mới</h2>
+                    </div>
+                    <form id="order-form" novalidate>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="order-item">Tên mục cần đặt</label>
+                                <input type="text" id="order-item" class="form-control" placeholder="VD: Cày thuê rank, Nạp gói...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="order-game">Tên game</label>
+                                <input type="text" id="order-game" class="form-control" placeholder="VD: Liên Quân, Free Fire, Roblox...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="order-game-pass">Mật khẩu game</label>
+                            <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoả
