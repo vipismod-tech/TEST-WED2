@@ -3,26 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hệ Thống Dịch Vụ & Quản Lý Trực Tuyến</title>
+    <title>KABAN-Cloud • Hệ Thống Dịch Vụ & Chat Proxy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
-            --bg-main: #09090b;
-            --bg-card: #121217;
-            --bg-input: #1a1a22;
-            --border-color: rgba(255, 255, 255, 0.08);
-            --text-primary: #f4f4f5;
-            --text-secondary: #a1a1aa;
+            --bg-main: #06060a;
+            --bg-card: rgba(16, 16, 24, 0.84);
+            --bg-input: rgba(25, 25, 36, 0.92);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
             --accent: #6366f1;
-            --accent-hover: #4f46e5;
-            --accent-glow: rgba(99, 102, 241, 0.25);
+            --accent-2: #06b6d4;
+            --accent-glow: rgba(99, 102, 241, 0.35);
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
-            --radius: 16px;
+            --radius: 18px;
         }
 
         * {
@@ -34,20 +34,27 @@
         }
 
         body {
-            background-color: var(--bg-main);
+            background: var(--bg-main);
             color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
             background-image:
-                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 35%),
-                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 35%);
+                radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.16), transparent 32%),
+                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.12), transparent 40%);
+        }
+
+        @keyframes rgbBorder {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 10px; }
 
         #toast-container {
             position: fixed;
@@ -57,35 +64,35 @@
             z-index: 99999;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             width: min(92vw, 420px);
             pointer-events: none;
         }
         .toast {
-            background: rgba(24, 24, 27, 0.98);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(18, 18, 28, 0.96);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.15);
             color: var(--text-primary);
             padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 14px;
+            border-radius: 14px;
+            font-size: 13px;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 10px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
         }
-        .toast.success { border-color: rgba(16, 185, 129, 0.45); }
+        .toast.success { border-color: rgba(16,185,129,0.5); }
         .toast.success i { color: var(--success); }
-        .toast.error { border-color: rgba(239, 68, 68, 0.5); }
+        .toast.error { border-color: rgba(239,68,68,0.55); }
         .toast.error i { color: var(--danger); }
-        .toast.info { border-color: rgba(99, 102, 241, 0.45); }
-        .toast.info i { color: var(--accent); }
+        .toast.info { border-color: rgba(6,182,212,0.5); }
+        .toast.info i { color: var(--accent-2); }
 
         .hidden { display: none !important; }
         .w-full { width: 100%; }
 
+        /* Auth Screen */
         #auth-screen {
             min-height: 100vh;
             display: flex;
@@ -95,36 +102,56 @@
         }
         .auth-card {
             width: 100%;
-            max-width: 420px;
-            background: rgba(18, 18, 23, 0.92);
-            backdrop-filter: blur(16px);
+            max-width: 430px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border-color);
-            border-radius: 24px;
+            border-radius: 26px;
             padding: 36px 28px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+            position: relative;
+            overflow: hidden;
         }
-        .auth-logo {
-            width: 56px;
-            height: 56px;
-            background: linear-gradient(135deg, var(--accent), #8b5cf6);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #10b981, #ec4899, #6366f1);
+            background-size: 300% 300%;
+            animation: rgbBorder 5s ease infinite;
+        }
+        .kaban-logo {
+            width: 64px; height: 64px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; color: #fff;
+            margin: 0 auto 16px;
+            box-shadow: 0 10px 28px var(--accent-glow);
+        }
+        .brand-title {
+            text-align: center;
             font-size: 24px;
-            color: #fff;
-            margin: 0 auto 20px;
-            box-shadow: 0 8px 24px var(--accent-glow);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #fff, #93c5fd, #67e8f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
         }
-        .auth-title { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
-        .auth-subtitle { text-align: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
         .auth-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
             background: var(--bg-input);
             padding: 4px;
             border-radius: 12px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
             border: 1px solid var(--border-color);
         }
         .auth-tab {
@@ -132,28 +159,25 @@
             border: none;
             background: transparent;
             color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 14px;
+            font-weight: 700;
+            font-size: 13px;
             border-radius: 9px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
         .auth-tab.active {
-            background: var(--accent);
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
             color: #fff;
-            box-shadow: 0 4px 12px var(--accent-glow);
+            box-shadow: 0 4px 14px var(--accent-glow);
         }
 
-        .form-group { margin-bottom: 16px; }
-        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; }
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
         .input-wrapper { position: relative; }
         .input-wrapper i {
             position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-            font-size: 14px;
+            left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-secondary); font-size: 14px;
         }
         .form-control {
             width: 100%;
@@ -164,41 +188,33 @@
             border-radius: 12px;
             font-size: 14px;
             outline: none;
-            transition: all 0.2s ease;
+            transition: all 0.2s;
         }
         .input-wrapper .form-control { padding-left: 40px; }
         .form-control:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px rgba(6,182,212,0.2);
         }
-        textarea.form-control { resize: vertical; min-height: 90px; }
+        textarea.form-control { resize: vertical; min-height: 86px; }
 
         .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 18px; border: none; border-radius: 12px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
             text-decoration: none;
         }
         .btn:active { transform: scale(0.98); }
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
             color: #fff;
-            box-shadow: 0 4px 15px var(--accent-glow);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
         }
         .btn-success { background: var(--success); color: #fff; }
-        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
-        .btn-danger:hover { background: var(--danger); color: #fff; }
-        .btn-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .btn-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+        .btn-warning { background: rgba(245,158,11,0.16); color: var(--warning); border: 1px solid rgba(245,158,11,0.35); }
         .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+        .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .auth-feedback {
@@ -211,138 +227,187 @@
         }
         .auth-feedback.ok { color: var(--success); }
 
-        .storage-note {
-            margin-top: 10px;
-            font-size: 12px;
-            color: var(--warning);
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
+        /* App Layout */
         #app-screen {
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            padding-bottom: 84px;
+            padding-bottom: 86px;
         }
         .top-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(9, 9, 11, 0.88);
-            backdrop-filter: blur(14px);
+            position: sticky; top: 0; z-index: 40;
+            background: rgba(8, 8, 14, 0.86);
+            backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border-color);
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            padding: 12px 18px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px;
         }
-        .header-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-        .header-brand i { color: var(--accent); font-size: 20px; }
+        .header-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 16px;
+        }
+        .header-brand-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 16px;
+        }
+        .proxy-status {
+            font-size: 11px;
+            color: var(--success);
+            display: flex; align-items: center; gap: 5px;
+            font-weight: 600;
+        }
         .header-user {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--bg-card);
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-input);
             padding: 6px 12px;
             border-radius: 30px;
             border: 1px solid var(--border-color);
-            font-size: 13px;
-            font-weight: 600;
+            font-size: 12px; font-weight: 700;
         }
-        .badge-points { background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 2px 8px; border-radius: 20px; font-size: 12px; }
-        .badge-admin { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 2px 8px; border-radius: 20px; font-size: 11px; text-transform: uppercase; }
+        .badge-points { background: rgba(16,185,129,0.16); color: var(--success); padding: 2px 8px; border-radius: 20px; }
+        .badge-admin { background: rgba(239,68,68,0.18); color: #f87171; padding: 2px 8px; border-radius: 20px; font-size: 10px; text-transform: uppercase; }
 
-        .main-content { width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 16px; flex: 1; }
+        .main-content { width: 100%; max-width: 1020px; margin: 0 auto; padding: 20px 14px; flex: 1; }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
 
         .card {
             background: var(--bg-card);
+            backdrop-filter: blur(18px);
             border: 1px solid var(--border-color);
             border-radius: var(--radius);
-            padding: 22px;
-            margin-bottom: 20px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.35);
         }
         .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-            gap: 10px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
         }
-        .card-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .card-title i { color: var(--accent); }
+        .card-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+        .card-title i { color: var(--accent-2); }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
         @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
-        .order-item { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-        .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-        .order-name { font-weight: 700; font-size: 15px; color: #fff; }
-        .order-time { font-size: 12px; color: var(--text-secondary); }
-        .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; font-size: 13px; color: var(--text-secondary); }
-        .order-details span strong { color: var(--text-primary); }
+        .order-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .order-name { font-weight: 800; font-size: 14px; color: #fff; }
+        .order-time { font-size: 11px; color: var(--text-secondary); }
+        .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; font-size: 13px; color: var(--text-secondary); }
+        .order-details strong { color: var(--text-primary); }
 
-        .profile-hero { text-align: center; padding: 20px 10px; }
+        .profile-hero { text-align: center; padding: 16px 8px; }
         .avatar-circle {
-            width: 80px; height: 80px; border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), #ec4899);
+            width: 82px; height: 82px; border-radius: 24px;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
             display: flex; align-items: center; justify-content: center;
-            font-size: 32px; font-weight: 700; color: #fff; margin: 0 auto 14px;
+            font-size: 34px; font-weight: 800; color: #fff;
+            margin: 0 auto 12px;
+            box-shadow: 0 12px 28px var(--accent-glow);
         }
         .points-display {
-            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px;
-            padding: 20px; margin: 20px 0; display: flex; align-items: center; justify-content: space-between;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            margin: 18px 0;
+            display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 12px;
         }
         .points-value { font-size: 32px; font-weight: 800; color: var(--success); }
 
         .contact-card {
-            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px;
-            padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
         }
-        .contact-info { display: flex; align-items: center; gap: 14px; }
-        .contact-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
+        .contact-info { display: flex; align-items: center; gap: 12px; }
+        .contact-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
         .icon-tiktok { background: #000; border: 1px solid rgba(255,255,255,0.2); }
         .icon-telegram { background: #0088cc; }
 
-        .chat-container { display: flex; flex-direction: column; height: 62vh; min-height: 400px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; }
-        .chat-messages { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-color); align-self: flex-start; }
-        .chat-bubble.mine { align-self: flex-end; background: var(--accent); border-color: transparent; color: #fff; }
-        .chat-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 4px; opacity: 0.85; font-weight: 600; }
+        /* Chat Online Proxy */
+        .chat-container {
+            display: flex; flex-direction: column;
+            height: 62vh; min-height: 400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .chat-messages {
+            flex: 1; padding: 16px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .chat-bubble {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+        }
+        .chat-bubble.mine {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-color: transparent;
+            color: #fff;
+        }
+        .chat-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 3px; opacity: 0.85; font-weight: 700; }
         .chat-text { font-size: 14px; line-height: 1.45; word-break: break-word; }
-        .chat-input-area { padding: 12px; background: rgba(18, 18, 23, 0.95); border-top: 1px solid var(--border-color); display: flex; gap: 10px; }
+        .chat-input-area {
+            padding: 12px;
+            background: rgba(12, 12, 20, 0.96);
+            border-top: 1px solid var(--border-color);
+            display: flex; gap: 8px;
+        }
 
+        /* Admin Tables */
         .table-responsive { width: 100%; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 13px; }
-        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
-        th { color: var(--text-secondary); font-weight: 600; background: rgba(255,255,255,0.02); }
-        .action-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
+        table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13px; }
+        th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-secondary); font-weight: 700; background: rgba(255,255,255,0.03); }
+        .action-btns { display: flex; gap: 6px; }
 
+        /* Bottom Nav iOS Glass */
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(18, 18, 23, 0.95); backdrop-filter: blur(18px);
+            background: rgba(12, 12, 20, 0.92);
+            backdrop-filter: blur(22px);
             border-top: 1px solid var(--border-color);
             display: flex; justify-content: space-around; align-items: center;
-            padding: 8px 6px; z-index: 50;
+            padding: 8px 6px 10px;
+            z-index: 50;
         }
         .nav-item {
-            flex: 1; max-width: 130px; background: transparent; border: none;
-            color: var(--text-secondary); display: flex; flex-direction: column;
-            align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px;
-            cursor: pointer; font-size: 11px; font-weight: 600;
+            flex: 1; max-width: 125px;
+            background: transparent; border: none;
+            color: var(--text-secondary);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 6px 4px; border-radius: 12px;
+            cursor: pointer; font-size: 11px; font-weight: 700;
+            transition: all 0.2s;
         }
         .nav-item i { font-size: 18px; }
-        .nav-item.active { color: var(--accent); background: rgba(99, 102, 241, 0.12); }
-        .empty-state { text-align: center; padding: 36px 20px; color: var(--text-secondary); font-size: 14px; }
-        .empty-state i { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+        .nav-item.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(6,182,212,0.22));
+            border: 1px solid rgba(99,102,241,0.35);
+        }
+        .empty-state { text-align: center; padding: 32px 16px; color: var(--text-secondary); font-size: 14px; }
+        .empty-state i { font-size: 32px; margin-bottom: 8px; opacity: 0.4; }
     </style>
 </head>
 <body>
@@ -352,9 +417,9 @@
     <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
     <section id="auth-screen">
         <div class="auth-card">
-            <div class="auth-logo"><i class="fa-solid fa-layer-group"></i></div>
-            <h1 class="auth-title">Chào mừng trở lại</h1>
-            <p class="auth-subtitle">Đăng nhập để tiếp tục sử dụng dịch vụ</p>
+            <div class="kaban-logo"><i class="fa-solid fa-cloud"></i></div>
+            <h1 class="brand-title">KABAN-Cloud</h1>
+            <p class="auth-subtitle">Hệ thống dịch vụ & đồng bộ Proxy thời gian thực</p>
 
             <div class="auth-tabs">
                 <button type="button" class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Đăng nhập</button>
@@ -376,7 +441,7 @@
                         <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password">
                     </div>
                 </div>
-                <button type="button" id="btn-login-submit" onclick="handleLogin()" class="btn btn-primary w-full" style="margin-top: 8px;">
+                <button type="button" onclick="handleLogin()" class="btn btn-primary w-full" style="margin-top: 6px;">
                     <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
                 </button>
             </form>
@@ -403,26 +468,26 @@
                         <input type="password" id="reg-confirm" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
                     </div>
                 </div>
-                <button type="button" id="btn-register-submit" onclick="handleRegister()" class="btn btn-primary w-full" style="margin-top: 8px;">
+                <button type="button" onclick="handleRegister()" class="btn btn-primary w-full" style="margin-top: 6px;">
                     <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
                 </button>
             </form>
 
             <div id="auth-feedback" class="auth-feedback"></div>
-
-            <div id="storage-warning" class="storage-note hidden">
-                <span>Đang dùng bộ nhớ tạm (storage bị chặn).</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-storage" onclick="resetCorruptedStorage()">Khôi phục dữ liệu</button>
-            </div>
         </div>
     </section>
 
-    <!-- MÀN HÌNH CHÍNH SAU KHI ĐĂNG NHẬP -->
+    <!-- MÀN HÌNH CHÍNH -->
     <section id="app-screen" class="hidden">
         <header class="top-header">
             <div class="header-brand">
-                <i class="fa-solid fa-bolt"></i>
-                <span>Portal Dịch Vụ</span>
+                <div class="header-brand-icon"><i class="fa-solid fa-cloud"></i></div>
+                <div>
+                    <div>KABAN-Cloud</div>
+                    <div class="proxy-status" id="proxy-status">
+                        <i class="fa-solid fa-circle" style="font-size: 7px;"></i> Proxy Online
+                    </div>
+                </div>
             </div>
             <div class="header-user">
                 <span id="header-username">User</span>
@@ -432,6 +497,7 @@
         </header>
 
         <main class="main-content">
+            <!-- ĐẶT ĐƠN -->
             <div id="panel-order" class="tab-panel active">
                 <div class="card">
                     <div class="card-header">
@@ -445,7 +511,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="order-game">Tên game</label>
-                                <input type="text" id="order-game" class="form-control" placeholder="VD: Liên Quân, Free Fire, Roblox...">
+                                <input type="text" id="order-game" class="form-control" placeholder="VD: Blox Fruits, Free Fire...">
                             </div>
                         </div>
                         <div class="form-group">
@@ -454,7 +520,7 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="order-note">Ghi chú</label>
-                            <textarea id="order-note" class="form-control" placeholder="Nhập yêu cầu thêm, thời gian mong muốn hoặc tài khoản đăng nhập game..."></textarea>
+                            <textarea id="order-note" class="form-control" placeholder="Tài khoản đăng nhập game, yêu cầu thêm..."></textarea>
                         </div>
                         <button type="button" onclick="handleCreateOrder()" class="btn btn-primary w-full">
                             <i class="fa-solid fa-paper-plane"></i> Gửi đơn ngay
@@ -471,30 +537,32 @@
                 </div>
             </div>
 
+            <!-- TÀI KHOẢN -->
             <div id="panel-account" class="tab-panel">
                 <div class="card profile-hero">
                     <div class="avatar-circle" id="profile-avatar">U</div>
-                    <h2 id="profile-username" style="font-size: 22px; font-weight: 700;">Username</h2>
-                    <p id="profile-role-text" style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Thành viên</p>
+                    <h2 id="profile-username" style="font-size: 22px; font-weight: 800;">Username</h2>
+                    <p id="profile-role-text" style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Thành viên</p>
 
                     <div class="points-display">
                         <div style="text-align: left;">
-                            <div style="font-size: 13px; color: var(--text-secondary);">Số điểm tích lũy hiện tại</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Số điểm tích lũy hiện tại</div>
                             <div class="points-value" id="profile-points">0</div>
                         </div>
                         <button type="button" id="btn-checkin" onclick="handleDailyCheckin()" class="btn btn-success">
-                            <i class="fa-solid fa-calendar-check"></i> Điểm danh hàng ngày (+10)
+                            <i class="fa-solid fa-calendar-check"></i> Điểm danh (+10)
                         </button>
                     </div>
 
-                    <div id="checkin-status" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;"></div>
+                    <div id="checkin-status" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 22px;"></div>
 
-                    <button type="button" id="btn-logout" onclick="handleLogout()" class="btn btn-danger w-full">
-                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất tài khoản
+                    <button type="button" onclick="handleLogout()" class="btn btn-danger w-full">
+                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
                     </button>
                 </div>
             </div>
 
+            <!-- LIÊN HỆ -->
             <div id="panel-contact" class="tab-panel">
                 <div class="card">
                     <div class="card-header">
@@ -506,7 +574,7 @@
                                 <div class="contact-icon icon-tiktok"><i class="fa-brands fa-tiktok"></i></div>
                                 <div>
                                     <div style="font-size: 12px; color: var(--text-secondary);">TikTok</div>
-                                    <div style="font-size: 16px; font-weight: 700;">h.phongkkk123</div>
+                                    <div style="font-size: 15px; font-weight: 800;">h.phongkkk123</div>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 6px;">
@@ -520,7 +588,7 @@
                                 <div class="contact-icon icon-telegram"><i class="fa-brands fa-telegram"></i></div>
                                 <div>
                                     <div style="font-size: 12px; color: var(--text-secondary);">Telegram</div>
-                                    <div style="font-size: 16px; font-weight: 700;">vipismod</div>
+                                    <div style="font-size: 15px; font-weight: 800;">vipismod</div>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 6px;">
@@ -532,16 +600,17 @@
                 </div>
             </div>
 
+            <!-- CHAT ONLINE PROXY -->
             <div id="panel-chat" class="tab-panel">
-                <div class="card-header" style="margin-bottom: 12px;">
+                <div class="card-header" style="margin-bottom: 10px;">
                     <h2 class="card-title"><i class="fa-solid fa-comments"></i> Chat Online (Proxy)</h2>
-                    <span style="font-size: 12px; color: var(--success); display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Đang đồng bộ trực tuyến
-                    </span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="syncFromProxy(true)">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
                 </div>
                 <div class="chat-container">
                     <div class="chat-messages" id="chat-messages"></div>
-                    <form class="chat-input-area" id="chat-form" onsubmit="event.preventDefault(); handleSendChat(); return false;" novalidate>
+                    <form class="chat-input-area" onsubmit="event.preventDefault(); handleSendChat(); return false;" novalidate>
                         <input type="text" id="chat-input" class="form-control" placeholder="Nhập tin nhắn gửi tới mọi người..." autocomplete="off">
                         <button type="button" onclick="handleSendChat()" class="btn btn-primary">
                             <i class="fa-solid fa-paper-plane"></i>
@@ -550,11 +619,15 @@
                 </div>
             </div>
 
+            <!-- ADMIN PANEL -->
             <div id="panel-admin" class="tab-panel hidden">
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Quản lý toàn bộ tài khoản</h2>
-                        <span class="badge-admin" id="admin-user-count">0 tài khoản</span>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <span class="badge-admin" id="admin-user-count">0 tài khoản</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="syncFromProxy(true)"><i class="fa-solid fa-rotate"></i> Đồng bộ</button>
+                        </div>
                     </div>
                     <div class="table-responsive">
                         <table>
@@ -574,7 +647,7 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-boxes-stacked"></i> Toàn bộ đơn hàng hệ thống</h2>
+                        <h2 class="card-title"><i class="fa-solid fa-boxes-stacked"></i> Toàn bộ đơn hàng thành viên</h2>
                         <span class="badge-points" id="admin-order-count">0 đơn hàng</span>
                     </div>
                     <div id="admin-orders-list"></div>
@@ -607,81 +680,41 @@
     </section>
 
     <script>
+        /* =========================================================
+           CẤU HÌNH PROXY ĐỒNG BỘ ĐA THIẾT BỊ (ntfy.sh)
+           Tất cả user & admin cùng kết nối 1 kênh để thấy đơn/chat nhau
+           ========================================================= */
+        const PROXY_CHANNEL = 'kaban_cloud_vipismod_sync_2026';
+        const PROXY_BASE = 'https://ntfy.sh';
+
         const DB_KEYS = {
-            USERS: 'proxy_app_users_v1',
-            ORDERS: 'proxy_app_orders_v1',
-            CHATS: 'proxy_app_chats_v1',
-            SESSION: 'proxy_app_session_v1'
+            USERS: 'kaban_users_v2',
+            ORDERS: 'kaban_orders_v2',
+            CHATS: 'kaban_chats_v2',
+            SESSION: 'kaban_session_v2'
         };
 
         const _SYS_ROOT_U = 'admin';
         const _SYS_ROOT_P = 'demigodliy';
 
-        const memoryStore = new Map();
-        let storageAvailable = true;
-        let broadcastChannel = null;
-
-        try {
-            if ('BroadcastChannel' in window) {
-                broadcastChannel = new BroadcastChannel('proxy_app_sync_v1');
-                broadcastChannel.onmessage = () => renderAppState();
-            }
-        } catch (e) {}
-
-        function setAuthFeedback(msg, isOk = false) {
-            const el = document.getElementById('auth-feedback');
-            if (!el) return;
-            el.textContent = msg || '';
-            el.classList.toggle('ok', Boolean(isOk));
-        }
-
-        function checkStorageAvailable() {
-            try {
-                const k = '__storage_test__';
-                window.localStorage.setItem(k, '1');
-                window.localStorage.removeItem(k);
-                storageAvailable = true;
-            } catch (e) {
-                storageAvailable = false;
-                const warn = document.getElementById('storage-warning');
-                if (warn) warn.classList.remove('hidden');
-            }
-        }
+        const memStore = new Map();
 
         function getStorage(key, fallback) {
             try {
-                if (storageAvailable) {
-                    const raw = window.localStorage.getItem(key);
-                    if (raw !== null) return JSON.parse(raw);
-                }
-            } catch (e) {
-                storageAvailable = false;
-            }
-            if (memoryStore.has(key)) return memoryStore.get(key);
-            return fallback;
+                const raw = localStorage.getItem(key);
+                if (raw !== null) return JSON.parse(raw);
+            } catch (e) {}
+            return memStore.has(key) ? memStore.get(key) : fallback;
         }
 
-        function setStorage(key, value) {
-            memoryStore.set(key, value);
-            try {
-                if (storageAvailable) {
-                    window.localStorage.setItem(key, JSON.stringify(value));
-                }
-            } catch (e) {
-                storageAvailable = false;
-                const warn = document.getElementById('storage-warning');
-                if (warn) warn.classList.remove('hidden');
-            }
-            try {
-                if (broadcastChannel) broadcastChannel.postMessage({ key });
-            } catch (e) {}
+        function setStorage(key, val) {
+            memStore.set(key, val);
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
         }
 
         function removeStorage(key) {
-            memoryStore.delete(key);
-            try {
-                if (storageAvailable) window.localStorage.removeItem(key);
-            } catch (e) {}
+            memStore.delete(key);
+            try { localStorage.removeItem(key); } catch (e) {}
         }
 
         function initDatabase() {
@@ -698,54 +731,155 @@
                 });
             }
             setStorage(DB_KEYS.USERS, users);
-
-            let orders = getStorage(DB_KEYS.ORDERS, []);
-            if (!Array.isArray(orders)) orders = [];
-            setStorage(DB_KEYS.ORDERS, orders);
-
-            let chats = getStorage(DB_KEYS.CHATS, null);
-            if (!Array.isArray(chats)) {
-                chats = [{
-                    id: Date.now(),
-                    sender: 'Hệ thống',
+            if (!Array.isArray(getStorage(DB_KEYS.ORDERS, null))) setStorage(DB_KEYS.ORDERS, []);
+            if (!Array.isArray(getStorage(DB_KEYS.CHATS, null))) {
+                setStorage(DB_KEYS.CHATS, [{
+                    id: 'sys_welcome',
+                    sender: 'KABAN-Cloud',
                     role: 'system',
-                    text: 'Chào mừng mọi người đến với kênh Chat Online (Proxy)!',
+                    text: 'Chào mừng đến với Chat Online qua Proxy! Tất cả thành viên đều nhìn thấy tin nhắn của nhau.',
                     time: formatTime(new Date())
-                }];
+                }]);
             }
-            setStorage(DB_KEYS.CHATS, chats);
         }
 
-        function resetCorruptedStorage() {
-            Object.values(DB_KEYS).forEach(removeStorage);
-            initDatabase();
-            setAuthFeedback('Đã khôi phục lại bộ nhớ dữ liệu.', true);
-            showToast('Đã khôi phục lại bộ nhớ dữ liệu.', 'info');
-            renderAppState();
+        /* Gửi sự kiện lên Proxy */
+        async function pushToProxy(eventObj) {
+            try {
+                await fetch(`${PROXY_BASE}/${PROXY_CHANNEL}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                    body: JSON.stringify(eventObj)
+                });
+                updateProxyStatus(true);
+            } catch (e) {
+                updateProxyStatus(false);
+            }
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
+        /* Áp dụng dữ liệu nhận từ Proxy vào bộ nhớ cục bộ */
+        function applyProxyEvent(ev) {
+            if (!ev || !ev.type) return false;
+            let changed = false;
+
+            if (ev.type === 'register' && ev.user && ev.user.username) {
+                const users = getStorage(DB_KEYS.USERS, []);
+                if (!users.some(u => u.username.toLowerCase() === ev.user.username.toLowerCase())) {
+                    users.push(ev.user);
+                    setStorage(DB_KEYS.USERS, users);
+                    changed = true;
+                }
+            } else if (ev.type === 'points' && ev.username) {
+                const users = getStorage(DB_KEYS.USERS, []);
+                const idx = users.findIndex(u => u.username === ev.username);
+                if (idx !== -1) {
+                    users[idx].points = Math.max(0, Number(ev.points) || 0);
+                    if (ev.lastCheckin) users[idx].lastCheckin = ev.lastCheckin;
+                    setStorage(DB_KEYS.USERS, users);
+                    changed = true;
+                }
+            } else if (ev.type === 'delete_user' && ev.username && ev.username !== _SYS_ROOT_U) {
+                const users = getStorage(DB_KEYS.USERS, []);
+                const filtered = users.filter(u => u.username !== ev.username);
+                if (filtered.length !== users.length) {
+                    setStorage(DB_KEYS.USERS, filtered);
+                    changed = true;
+                }
+            } else if (ev.type === 'order' && ev.order && ev.order.id) {
+                const orders = getStorage(DB_KEYS.ORDERS, []);
+                if (!orders.some(o => o.id === ev.order.id)) {
+                    orders.unshift(ev.order);
+                    setStorage(DB_KEYS.ORDERS, orders);
+                    changed = true;
+                }
+            } else if (ev.type === 'chat' && ev.chat && ev.chat.id) {
+                const chats = getStorage(DB_KEYS.CHATS, []);
+                if (!chats.some(c => c.id === ev.chat.id)) {
+                    chats.push(ev.chat);
+                    setStorage(DB_KEYS.CHATS, chats);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        /* Tải lịch sử gần nhất từ Proxy */
+        async function syncFromProxy(showNotice = false) {
+            try {
+                const res = await fetch(`${PROXY_BASE}/${PROXY_CHANNEL}/json?poll=1&since=all`);
+                if (!res.ok) throw new Error('Proxy busy');
+                const text = await res.text();
+                let changed = false;
+                text.split('\n').forEach(line => {
+                    if (!line.trim()) return;
+                    try {
+                        const row = JSON.parse(line);
+                        if (row.message) {
+                            const ev = JSON.parse(row.message);
+                            if (applyProxyEvent(ev)) changed = true;
+                        }
+                    } catch (e) {}
+                });
+                updateProxyStatus(true);
+                if (changed || showNotice) renderAppState();
+                if (showNotice) showToast('Đã đồng bộ dữ liệu mới nhất từ Proxy!', 'success');
+            } catch (e) {
+                updateProxyStatus(false);
+                if (showNotice) showToast('Không thể kết nối Proxy lúc này.', 'error');
+            }
+        }
+
+        /* Lắng nghe thời gian thực qua SSE */
+        function connectProxyStream() {
+            try {
+                const es = new EventSource(`${PROXY_BASE}/${PROXY_CHANNEL}/sse`);
+                es.onopen = () => updateProxyStatus(true);
+                es.onmessage = (e) => {
+                    try {
+                        const row = JSON.parse(e.data);
+                        if (row.message) {
+                            const ev = JSON.parse(row.message);
+                            if (applyProxyEvent(ev)) renderAppState();
+                        }
+                    } catch (err) {}
+                };
+                es.onerror = () => updateProxyStatus(false);
+            } catch (e) {
+                updateProxyStatus(false);
+            }
+        }
+
+        function updateProxyStatus(online) {
+            const el = document.getElementById('proxy-status');
+            if (!el) return;
+            el.style.color = online ? 'var(--success)' : 'var(--warning)';
+            el.innerHTML = `<i class="fa-solid fa-circle" style="font-size: 7px;"></i> ${online ? 'Proxy Online' : 'Đang kết nối lại...'}`;
+        }
+
+        /* TIỆN ÍCH */
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
             const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 250);
-            }, 3200);
+            t.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(msg)}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+
+        function setAuthFeedback(msg, ok = false) {
+            const el = document.getElementById('auth-feedback');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.toggle('ok', Boolean(ok));
         }
 
         function escapeHTML(str) {
             if (!str) return '';
             return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
         function getTodayStr() {
@@ -753,139 +887,100 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
-        function formatTime(dateObj) {
-            return dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' +
-                   dateObj.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        function formatTime(d) {
+            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' +
+                   d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
         }
 
         function copyText(text, label) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text)
-                    .then(() => showToast(`Đã sao chép ${label}: ${text}`, 'success'))
-                    .catch(() => showToast(`Copy thủ công ${label}: ${text}`, 'info'));
+                    .then(() => showToast(`Đã copy ${label}: ${text}`, 'success'))
+                    .catch(() => showToast(`Copy thủ công: ${text}`, 'info'));
             } else {
-                showToast(`Copy thủ công ${label}: ${text}`, 'info');
+                showToast(`Copy thủ công: ${text}`, 'info');
             }
-        }
-
-        function getCurrentSession() {
-            return getStorage(DB_KEYS.SESSION, null);
         }
 
         function getCurrentUser() {
-            const username = getCurrentSession();
+            const username = getStorage(DB_KEYS.SESSION, null);
             if (!username) return null;
-            const users = getStorage(DB_KEYS.USERS, []);
-            return users.find(u => u && u.username === username) || null;
+            return getStorage(DB_KEYS.USERS, []).find(u => u && u.username === username) || null;
         }
 
+        /* AUTH */
         function switchAuthTab(tab) {
             setAuthFeedback('');
-            const loginForm = document.getElementById('login-form');
-            const regForm = document.getElementById('register-form');
-            const loginBtn = document.getElementById('tab-login-btn');
-            const regBtn = document.getElementById('tab-register-btn');
-
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                regForm.classList.add('hidden');
-                loginBtn.classList.add('active');
-                regBtn.classList.remove('active');
-            } else {
-                loginForm.classList.add('hidden');
-                regForm.classList.remove('hidden');
-                loginBtn.classList.remove('active');
-                regBtn.classList.add('active');
-            }
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login-btn').classList.toggle('active', isLogin);
+            document.getElementById('tab-register-btn').classList.toggle('active', !isLogin);
         }
 
-        function handleRegister() {
-            try {
-                const username = document.getElementById('reg-username').value.trim();
-                const password = document.getElementById('reg-password').value;
-                const confirm = document.getElementById('reg-confirm').value;
+        async function handleRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
 
-                if (username.length < 3) {
-                    setAuthFeedback('Tên đăng nhập phải có ít nhất 3 ký tự!');
-                    return showToast('Tên đăng nhập phải có ít nhất 3 ký tự!', 'error');
-                }
-                if (password.length < 4) {
-                    setAuthFeedback('Mật khẩu phải có ít nhất 4 ký tự!');
-                    return showToast('Mật khẩu phải có ít nhất 4 ký tự!', 'error');
-                }
-                if (password !== confirm) {
-                    setAuthFeedback('Mật khẩu xác nhận không khớp!');
-                    return showToast('Mật khẩu xác nhận không khớp!', 'error');
-                }
+            if (username.length < 3) { setAuthFeedback('Tên đăng nhập ít nhất 3 ký tự!'); return; }
+            if (password.length < 4) { setAuthFeedback('Mật khẩu ít nhất 4 ký tự!'); return; }
+            if (password !== confirm) { setAuthFeedback('Mật khẩu xác nhận không khớp!'); return; }
 
-                const users = getStorage(DB_KEYS.USERS, []);
-                if (users.some(u => u && u.username.toLowerCase() === username.toLowerCase())) {
-                    setAuthFeedback('Tên đăng nhập này đã tồn tại!');
-                    return showToast('Tên đăng nhập này đã tồn tại!', 'error');
-                }
-
-                users.push({
-                    username,
-                    password,
-                    role: 'user',
-                    points: 0,
-                    lastCheckin: null,
-                    createdAt: new Date().toISOString()
-                });
-                setStorage(DB_KEYS.USERS, users);
-
-                document.getElementById('register-form').reset();
-                switchAuthTab('login');
-                document.getElementById('login-username').value = username;
-                setAuthFeedback('Đăng ký thành công! Hãy nhập mật khẩu và đăng nhập.', true);
-                showToast('Đăng ký tài khoản thành công! Hãy đăng nhập.', 'success');
-            } catch (err) {
-                setAuthFeedback('Lỗi khi tạo tài khoản: ' + err.message);
-                showToast('Không thể tạo tài khoản!', 'error');
+            const users = getStorage(DB_KEYS.USERS, []);
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                setAuthFeedback('Tên đăng nhập này đã tồn tại!');
+                return;
             }
+
+            const newUser = {
+                username, password, role: 'user',
+                points: 0, lastCheckin: null,
+                createdAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            setStorage(DB_KEYS.USERS, users);
+            await pushToProxy({ type: 'register', user: newUser });
+
+            document.getElementById('register-form').reset();
+            switchAuthTab('login');
+            document.getElementById('login-username').value = username;
+            setAuthFeedback('Đăng ký thành công! Hãy đăng nhập.', true);
+            showToast('Tạo tài khoản thành công!', 'success');
         }
 
         function handleLogin() {
-            try {
-                const username = document.getElementById('login-username').value.trim();
-                const password = document.getElementById('login-password').value;
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!username || !password) { setAuthFeedback('Vui lòng nhập đầy đủ thông tin!'); return; }
 
-                if (!username || !password) {
-                    setAuthFeedback('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!');
-                    return showToast('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!', 'error');
-                }
-
-                initDatabase();
-                const users = getStorage(DB_KEYS.USERS, []);
-                const user = users.find(u =>
-                    u &&
-                    (u.username === username || (u.role !== 'admin' && u.username.toLowerCase() === username.toLowerCase())) &&
-                    u.password === password
-                );
-
-                if (!user) {
-                    setAuthFeedback('Sai tên đăng nhập hoặc mật khẩu (nếu chưa có tài khoản, hãy sang tab Đăng ký).');
-                    return showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
-                }
-
-                setStorage(DB_KEYS.SESSION, user.username);
-                setAuthFeedback('');
-                document.getElementById('login-form').reset();
-                showToast(`Xin chào, ${user.username}!`, 'success');
-                renderAppState();
-            } catch (err) {
-                setAuthFeedback('Lỗi đăng nhập: ' + err.message);
-                showToast('Không thể đăng nhập!', 'error');
+            initDatabase();
+            const users = getStorage(DB_KEYS.USERS, []);
+            const user = users.find(u =>
+                u &&
+                (u.username === username || (u.role !== 'admin' && u.username.toLowerCase() === username.toLowerCase())) &&
+                u.password === password
+            );
+            if (!user) {
+                setAuthFeedback('Sai tên đăng nhập hoặc mật khẩu.');
+                return;
             }
+
+            setStorage(DB_KEYS.SESSION, user.username);
+            setAuthFeedback('');
+            document.getElementById('login-form').reset();
+            showToast(`Xin chào, ${user.username}!`, 'success');
+            renderAppState();
+            syncFromProxy(false);
         }
 
         function handleLogout() {
             removeStorage(DB_KEYS.SESSION);
-            setAuthFeedback('Đã đăng xuất thành công.', true);
-            showToast('Đã đăng xuất thành công.', 'info');
+            showToast('Đã đăng xuất.', 'info');
             renderAppState();
         }
 
+        /* RENDER */
         function renderAppState() {
             const user = getCurrentUser();
             const authScreen = document.getElementById('auth-screen');
@@ -910,20 +1005,12 @@
             document.getElementById('profile-points').textContent = user.points;
 
             const isAdmin = user.role === 'admin' && user.username === _SYS_ROOT_U;
-            if (isAdmin) {
-                roleBadge.classList.remove('hidden');
-                navAdminBtn.classList.remove('hidden');
-                panelAdmin.classList.remove('hidden');
-                document.getElementById('profile-role-text').textContent = 'Quản trị viên (Admin)';
-                document.getElementById('order-visibility-label').textContent = 'Đang xem toàn bộ đơn hàng (Quyền Admin)';
-            } else {
-                roleBadge.classList.add('hidden');
-                navAdminBtn.classList.add('hidden');
-                panelAdmin.classList.add('hidden');
-                document.getElementById('profile-role-text').textContent = 'Thành viên';
-                document.getElementById('order-visibility-label').textContent = 'Chỉ hiển thị đơn của bạn';
-                if (panelAdmin.classList.contains('active')) switchAppTab('order');
-            }
+            roleBadge.classList.toggle('hidden', !isAdmin);
+            navAdminBtn.classList.toggle('hidden', !isAdmin);
+            panelAdmin.classList.toggle('hidden', !isAdmin);
+            document.getElementById('profile-role-text').textContent = isAdmin ? 'Quản trị viên (Admin)' : 'Thành viên';
+            document.getElementById('order-visibility-label').textContent = isAdmin ? 'Đang xem toàn bộ đơn hàng (Admin)' : 'Chỉ hiển thị đơn của bạn';
+            if (!isAdmin && panelAdmin.classList.contains('active')) switchAppTab('order');
 
             const today = getTodayStr();
             const btnCheckin = document.getElementById('btn-checkin');
@@ -931,11 +1018,11 @@
             if (user.lastCheckin === today) {
                 btnCheckin.disabled = true;
                 btnCheckin.innerHTML = `<i class="fa-solid fa-check"></i> Đã điểm danh hôm nay`;
-                checkinStatus.textContent = 'Bạn đã nhận +10 điểm hôm nay. Vui lòng quay lại vào ngày mai!';
+                checkinStatus.textContent = 'Bạn đã nhận +10 điểm hôm nay.';
             } else {
                 btnCheckin.disabled = false;
-                btnCheckin.innerHTML = `<i class="fa-solid fa-calendar-check"></i> Điểm danh hàng ngày (+10)`;
-                checkinStatus.textContent = 'Điểm danh mỗi ngày để nhận ngay 10 điểm thưởng miễn phí.';
+                btnCheckin.innerHTML = `<i class="fa-solid fa-calendar-check"></i> Điểm danh (+10)`;
+                checkinStatus.textContent = 'Điểm danh mỗi ngày nhận ngay +10 điểm.';
             }
 
             renderUserOrders();
@@ -946,21 +1033,19 @@
         function switchAppTab(tabName) {
             const user = getCurrentUser();
             if (tabName === 'admin' && (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U)) return;
-
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-
-            const targetPanel = document.getElementById(`panel-${tabName}`);
-            const targetBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-            if (targetPanel) targetPanel.classList.add('active');
-            if (targetBtn) targetBtn.classList.add('active');
+            const panel = document.getElementById(`panel-${tabName}`);
+            const btn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+            if (panel) panel.classList.add('active');
+            if (btn) btn.classList.add('active');
             if (tabName === 'chat') scrollChatBottom();
         }
 
-        function handleCreateOrder() {
+        /* ĐẶT ĐƠN */
+        async function handleCreateOrder() {
             const user = getCurrentUser();
             if (!user) return;
-
             const itemName = document.getElementById('order-item').value.trim();
             const gameName = document.getElementById('order-game').value.trim();
             const gamePass = document.getElementById('order-game-pass').value.trim();
@@ -970,22 +1055,22 @@
                 return showToast('Vui lòng nhập đầy đủ tên mục, tên game và mật khẩu game!', 'error');
             }
 
-            const orders = getStorage(DB_KEYS.ORDERS, []);
-            orders.unshift({
-                id: 'DH' + Date.now().toString().slice(-6),
+            const newOrder = {
+                id: 'DH' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
                 username: user.username,
-                itemName,
-                gameName,
-                gamePass,
+                itemName, gameName, gamePass,
                 note: note || 'Không có ghi chú',
                 time: formatTime(new Date())
-            });
+            };
+
+            const orders = getStorage(DB_KEYS.ORDERS, []);
+            orders.unshift(newOrder);
             setStorage(DB_KEYS.ORDERS, orders);
+            await pushToProxy({ type: 'order', order: newOrder });
 
             document.getElementById('order-form').reset();
-            showToast('Gửi đơn hàng thành công! Đã chuyển đến Admin.', 'success');
-            renderUserOrders();
-            if (user.role === 'admin') renderAdminPanel();
+            showToast('Gửi đơn thành công! Đã đồng bộ tới Admin.', 'success');
+            renderAppState();
         }
 
         function renderUserOrders() {
@@ -993,22 +1078,20 @@
             if (!user) return;
             const container = document.getElementById('user-orders-list');
             const orders = getStorage(DB_KEYS.ORDERS, []);
-
-            const visibleOrders = (user.role === 'admin' && user.username === _SYS_ROOT_U)
+            const visible = (user.role === 'admin' && user.username === _SYS_ROOT_U)
                 ? orders
                 : orders.filter(o => o.username === user.username);
 
-            if (visibleOrders.length === 0) {
-                container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào được đặt.</p></div>`;
+            if (visible.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào.</p></div>`;
                 return;
             }
-
-            container.innerHTML = visibleOrders.map(o => `
+            container.innerHTML = visible.map(o => `
                 <div class="order-item">
                     <div class="order-top">
                         <div>
                             <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
-                            <div style="font-size: 12px; color: var(--accent); margin-top: 2px;">Người đặt: ${escapeHTML(o.username)}</div>
+                            <div style="font-size:12px;color:var(--accent-2);margin-top:2px;">Người đặt: ${escapeHTML(o.username)}</div>
                         </div>
                         <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
                     </div>
@@ -1021,7 +1104,8 @@
             `).join('');
         }
 
-        function handleDailyCheckin() {
+        /* ĐIỂM DANH */
+        async function handleDailyCheckin() {
             const current = getCurrentUser();
             if (!current) return;
             const today = getTodayStr();
@@ -1033,25 +1117,35 @@
                 users[idx].points += 10;
                 users[idx].lastCheckin = today;
                 setStorage(DB_KEYS.USERS, users);
-                showToast('Điểm danh thành công! Bạn nhận được +10 điểm.', 'success');
+                await pushToProxy({ type: 'points', username: current.username, points: users[idx].points, lastCheckin: today });
+                showToast('Điểm danh thành công! +10 điểm.', 'success');
                 renderAppState();
             }
         }
 
-        function handleSendChat() {
+        /* CHAT ONLINE PROXY */
+        async function handleSendChat() {
             const user = getCurrentUser();
             if (!user) return;
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text) return;
 
-            const chats = getStorage(DB_KEYS.CHATS, []);
-            chats.push({ id: Date.now(), sender: user.username, role: user.role, text, time: formatTime(new Date()) });
-            setStorage(DB_KEYS.CHATS, chats);
+            const newMsg = {
+                id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                sender: user.username,
+                role: user.role,
+                text,
+                time: formatTime(new Date())
+            };
 
+            const chats = getStorage(DB_KEYS.CHATS, []);
+            chats.push(newMsg);
+            setStorage(DB_KEYS.CHATS, chats);
             input.value = '';
             renderChatMessages();
             scrollChatBottom();
+            await pushToProxy({ type: 'chat', chat: newMsg });
         }
 
         function renderChatMessages() {
@@ -1059,10 +1153,9 @@
             if (!user) return;
             const container = document.getElementById('chat-messages');
             const chats = getStorage(DB_KEYS.CHATS, []);
-
             container.innerHTML = chats.map(m => {
                 const isMine = m.sender === user.username;
-                const roleTag = m.role === 'admin' ? ' <span style="color:#f87171;">[Admin]</span>' : '';
+                const roleTag = m.role === 'admin' ? ' <span style="color:#fca5a5;">[Admin]</span>' : '';
                 return `
                     <div class="chat-bubble ${isMine ? 'mine' : ''}">
                         <div class="chat-meta"><span>${escapeHTML(m.sender)}${roleTag}</span><span>• ${escapeHTML(m.time)}</span></div>
@@ -1073,31 +1166,30 @@
         }
 
         function scrollChatBottom() {
-            const container = document.getElementById('chat-messages');
-            container.scrollTop = container.scrollHeight;
+            const c = document.getElementById('chat-messages');
+            if (c) c.scrollTop = c.scrollHeight;
         }
 
+        /* ADMIN PANEL */
         function renderAdminPanel() {
             const user = getCurrentUser();
             if (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U) return;
 
             const users = getStorage(DB_KEYS.USERS, []);
             document.getElementById('admin-user-count').textContent = `${users.length} tài khoản`;
-            const tbody = document.getElementById('admin-users-tbody');
-
-            tbody.innerHTML = users.map(u => {
-                const isSelfAdmin = u.username === _SYS_ROOT_U;
+            document.getElementById('admin-users-tbody').innerHTML = users.map(u => {
+                const isSelf = u.username === _SYS_ROOT_U;
                 return `
                     <tr>
                         <td><strong>${escapeHTML(u.username)}</strong></td>
                         <td>${u.role === 'admin' ? '<span class="badge-admin">Admin</span>' : 'User'}</td>
-                        <td><span style="color: var(--success); font-weight: 700;">${u.points}</span></td>
-                        <td style="color: var(--text-secondary);">${u.lastCheckin ? escapeHTML(u.lastCheckin) : 'Chưa điểm danh'}</td>
+                        <td><span style="color:var(--success);font-weight:800;">${u.points}</span></td>
+                        <td style="color:var(--text-secondary);">${u.lastCheckin ? escapeHTML(u.lastCheckin) : 'Chưa điểm danh'}</td>
                         <td>
                             <div class="action-btns">
                                 <button type="button" class="btn btn-success btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', 10)">+10</button>
                                 <button type="button" class="btn btn-warning btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', -10)">-10</button>
-                                ${isSelfAdmin ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${escapeHTML(u.username)}')"><i class="fa-solid fa-trash"></i></button>`}
+                                ${isSelf ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${escapeHTML(u.username)}')"><i class="fa-solid fa-trash"></i></button>`}
                             </div>
                         </td>
                     </tr>
@@ -1106,19 +1198,17 @@
 
             const orders = getStorage(DB_KEYS.ORDERS, []);
             document.getElementById('admin-order-count').textContent = `${orders.length} đơn hàng`;
-            const orderContainer = document.getElementById('admin-orders-list');
-
+            const oc = document.getElementById('admin-orders-list');
             if (orders.length === 0) {
-                orderContainer.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Chưa có đơn hàng nào gửi về hệ thống.</p></div>`;
+                oc.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Chưa có đơn hàng nào từ thành viên.</p></div>`;
                 return;
             }
-
-            orderContainer.innerHTML = orders.map(o => `
+            oc.innerHTML = orders.map(o => `
                 <div class="order-item">
                     <div class="order-top">
                         <div>
                             <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
-                            <div style="font-size: 13px; color: var(--warning); font-weight: 600; margin-top: 2px;">
+                            <div style="font-size:13px;color:var(--warning);font-weight:700;margin-top:2px;">
                                 <i class="fa-regular fa-user"></i> Người đặt: ${escapeHTML(o.username)}
                             </div>
                         </div>
@@ -1133,37 +1223,35 @@
             `).join('');
         }
 
-        function adminAdjustPoints(username, delta) {
+        async function adminAdjustPoints(username, delta) {
             const users = getStorage(DB_KEYS.USERS, []);
             const idx = users.findIndex(u => u.username === username);
             if (idx === -1) return;
             users[idx].points = Math.max(0, users[idx].points + delta);
             setStorage(DB_KEYS.USERS, users);
+            await pushToProxy({ type: 'points', username, points: users[idx].points });
             showToast(`Đã ${delta > 0 ? 'cộng' : 'trừ'} ${Math.abs(delta)} điểm cho ${username}`, 'success');
             renderAppState();
         }
 
-        function adminDeleteUser(username) {
+        async function adminDeleteUser(username) {
             if (username === _SYS_ROOT_U) return;
             if (!confirm(`Xóa tài khoản "${username}"?`)) return;
-            const users = getStorage(DB_KEYS.USERS, []).filter(u => u.username !== username);
-            setStorage(DB_KEYS.USERS, users);
+            setStorage(DB_KEYS.USERS, getStorage(DB_KEYS.USERS, []).filter(u => u.username !== username));
+            await pushToProxy({ type: 'delete_user', username });
             showToast(`Đã xóa tài khoản ${username}`, 'info');
             renderAppState();
         }
-
-        window.onerror = function (msg) {
-            setAuthFeedback('Lỗi script: ' + msg);
-            showToast('Có lỗi JS xảy ra, xem thông báo bên dưới form.', 'error');
-        };
 
         window.addEventListener('storage', (e) => {
             if (Object.values(DB_KEYS).includes(e.key)) renderAppState();
         });
 
-        checkStorageAvailable();
+        // KHỞI CHẠY
         initDatabase();
         renderAppState();
+        syncFromProxy(false);
+        connectProxyStream();
     </script>
 </body>
 </html>
