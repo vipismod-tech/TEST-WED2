@@ -1,1311 +1,197 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KABAN-Cloud • Hệ Thống Dịch Vụ & Chat Proxy</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --bg-main: #06060a;
-            --bg-card: rgba(16, 16, 24, 0.84);
-            --bg-input: rgba(25, 25, 36, 0.92);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent: #6366f1;
-            --accent-2: #06b6d4;
-            --accent-glow: rgba(99, 102, 241, 0.35);
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --radius: 18px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background: var(--bg-main);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image:
-                radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 36%),
-                radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.16), transparent 32%),
-                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.12), transparent 40%);
-        }
-
-        @keyframes rgbBorder {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 10px; }
-
-        #toast-container {
-            position: fixed;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 99999;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            width: min(92vw, 420px);
-            pointer-events: none;
-        }
-        .toast {
-            background: rgba(18, 18, 28, 0.96);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255,255,255,0.15);
-            color: var(--text-primary);
-            padding: 12px 16px;
-            border-radius: 14px;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-        }
-        .toast.success { border-color: rgba(16,185,129,0.5); }
-        .toast.success i { color: var(--success); }
-        .toast.error { border-color: rgba(239,68,68,0.55); }
-        .toast.error i { color: var(--danger); }
-        .toast.info { border-color: rgba(6,182,212,0.5); }
-        .toast.info i { color: var(--accent-2); }
-
-        .hidden { display: none !important; }
-        .w-full { width: 100%; }
-
-        #auth-screen {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 430px;
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 26px;
-            padding: 36px 28px;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-            position: relative;
-            overflow: hidden;
-        }
-        .auth-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, #6366f1, #06b6d4, #10b981, #ec4899, #6366f1);
-            background-size: 300% 300%;
-            animation: rgbBorder 5s ease infinite;
-        }
-        .kaban-logo {
-            width: 64px; height: 64px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 28px; color: #fff;
-            margin: 0 auto 16px;
-            box-shadow: 0 10px 28px var(--accent-glow);
-        }
-        .brand-title {
-            text-align: center;
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #fff, #93c5fd, #67e8f9);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 4px;
-        }
-        .auth-subtitle {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 13px;
-            margin-bottom: 22px;
-        }
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: var(--bg-input);
-            padding: 4px;
-            border-radius: 12px;
-            margin-bottom: 22px;
-            border: 1px solid var(--border-color);
-        }
-        .auth-tab {
-            padding: 10px;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            font-weight: 700;
-            font-size: 13px;
-            border-radius: 9px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .auth-tab.active {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #fff;
-            box-shadow: 0 4px 14px var(--accent-glow);
-        }
-
-        .form-group { margin-bottom: 14px; }
-        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-        .input-wrapper { position: relative; }
-        .input-wrapper i {
-            position: absolute;
-            left: 14px; top: 50%; transform: translateY(-50%);
-            color: var(--text-secondary); font-size: 14px;
-        }
-        .form-control {
-            width: 100%;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 14px;
-            outline: none;
-            transition: all 0.2s;
-        }
-        .input-wrapper .form-control { padding-left: 40px; }
-        .form-control:focus {
-            border-color: var(--accent-2);
-            box-shadow: 0 0 0 3px rgba(6,182,212,0.2);
-        }
-        textarea.form-control { resize: vertical; min-height: 86px; }
-
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 12px 18px; border: none; border-radius: 12px;
-            font-size: 14px; font-weight: 700; cursor: pointer;
-            transition: transform 0.15s, opacity 0.2s;
-            text-decoration: none;
-        }
-        .btn:active { transform: scale(0.98); }
-        .btn-primary {
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
-        }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
-        .btn-warning { background: rgba(245,158,11,0.16); color: var(--warning); border: 1px solid rgba(245,158,11,0.35); }
-        .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .auth-feedback {
-            margin-top: 12px;
-            font-size: 13px;
-            text-align: center;
-            min-height: 18px;
-            color: var(--danger);
-            font-weight: 600;
-        }
-        .auth-feedback.ok { color: var(--success); }
-
-        #app-screen {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            padding-bottom: 86px;
-        }
-        .top-header {
-            position: sticky; top: 0; z-index: 40;
-            background: rgba(8, 8, 14, 0.86);
-            backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 18px;
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 10px;
-        }
-        .header-brand {
-            display: flex; align-items: center; gap: 10px;
-            font-weight: 800; font-size: 16px;
-        }
-        .header-brand-icon {
-            width: 34px; height: 34px; border-radius: 10px;
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 16px;
-        }
-        .proxy-status {
-            font-size: 11px;
-            color: var(--success);
-            display: flex; align-items: center; gap: 5px;
-            font-weight: 600;
-        }
-        .header-user {
-            display: flex; align-items: center; gap: 8px;
-            background: var(--bg-input);
-            padding: 6px 12px;
-            border-radius: 30px;
-            border: 1px solid var(--border-color);
-            font-size: 12px; font-weight: 700;
-        }
-        .badge-points { background: rgba(16,185,129,0.16); color: var(--success); padding: 2px 8px; border-radius: 20px; }
-        .badge-admin { background: rgba(239,68,68,0.18); color: #f87171; padding: 2px 8px; border-radius: 20px; font-size: 10px; text-transform: uppercase; }
-
-        .main-content { width: 100%; max-width: 1020px; margin: 0 auto; padding: 20px 14px; flex: 1; }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; }
-
-        .card {
-            background: var(--bg-card);
-            backdrop-filter: blur(18px);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            padding: 20px;
-            margin-bottom: 18px;
-            box-shadow: 0 12px 36px rgba(0,0,0,0.35);
-        }
-        .card-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
-        }
-        .card-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
-        .card-title i { color: var(--accent-2); }
-
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-
-        .order-item {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 12px;
-        }
-        .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-        .order-name { font-weight: 800; font-size: 14px; color: #fff; }
-        .order-time { font-size: 11px; color: var(--text-secondary); }
-        .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; font-size: 13px; color: var(--text-secondary); }
-        .order-details strong { color: var(--text-primary); }
-        .order-contact-row {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(255,255,255,0.1);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 13px;
-        }
-
-        .profile-hero { text-align: center; padding: 16px 8px; }
-        .avatar-circle {
-            width: 82px; height: 82px; border-radius: 24px;
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 34px; font-weight: 800; color: #fff;
-            margin: 0 auto 12px;
-            box-shadow: 0 12px 28px var(--accent-glow);
-        }
-        .points-display {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 18px;
-            margin: 18px 0;
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 12px;
-        }
-        .points-value { font-size: 32px; font-weight: 800; color: var(--success); }
-
-        .contact-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 18px;
-            display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        }
-        .contact-info { display: flex; align-items: center; gap: 12px; }
-        .contact-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
-        .icon-tiktok { background: #000; border: 1px solid rgba(255,255,255,0.2); }
-        .icon-telegram { background: #0088cc; }
-
-        .chat-container {
-            display: flex; flex-direction: column;
-            height: 62vh; min-height: 400px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            overflow: hidden;
-        }
-        .chat-messages {
-            flex: 1; padding: 16px; overflow-y: auto;
-            display: flex; flex-direction: column; gap: 10px;
-        }
-        .chat-bubble {
-            max-width: 82%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            align-self: flex-start;
-        }
-        .chat-bubble.mine {
-            align-self: flex-end;
-            background: linear-gradient(135deg, #6366f1, #4f46e5);
-            border-color: transparent;
-            color: #fff;
-        }
-        .chat-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 3px; opacity: 0.85; font-weight: 700; }
-        .chat-text { font-size: 14px; line-height: 1.45; word-break: break-word; }
-        .chat-input-area {
-            padding: 12px;
-            background: rgba(12, 12, 20, 0.96);
-            border-top: 1px solid var(--border-color);
-            display: flex; gap: 8px;
-        }
-
-        .table-responsive { width: 100%; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13px; }
-        th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
-        th { color: var(--text-secondary); font-weight: 700; background: rgba(255,255,255,0.03); }
-        .action-btns { display: flex; gap: 6px; }
-
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(12, 12, 20, 0.92);
-            backdrop-filter: blur(22px);
-            border-top: 1px solid var(--border-color);
-            display: flex; justify-content: space-around; align-items: center;
-            padding: 8px 6px 10px;
-            z-index: 50;
-        }
-        .nav-item {
-            flex: 1; max-width: 125px;
-            background: transparent; border: none;
-            color: var(--text-secondary);
-            display: flex; flex-direction: column; align-items: center; gap: 4px;
-            padding: 6px 4px; border-radius: 12px;
-            cursor: pointer; font-size: 11px; font-weight: 700;
-            transition: all 0.2s;
-        }
-        .nav-item i { font-size: 18px; }
-        .nav-item.active {
-            color: #fff;
-            background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(6,182,212,0.22));
-            border: 1px solid rgba(99,102,241,0.35);
-        }
-        .empty-state { text-align: center; padding: 32px 16px; color: var(--text-secondary); font-size: 14px; }
-        .empty-state i { font-size: 32px; margin-bottom: 8px; opacity: 0.4; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vipismod - Đặt đơn</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Be Vietnam Pro',sans-serif;color:#f4f7ff;min-height:100vh;padding:16px 14px 100px;
+background:radial-gradient(circle at 10% 10%,#2dd4bf 0,transparent 38%),radial-gradient(circle at 95% 35%,#f472b6 0,transparent 35%),radial-gradient(circle at 30% 95%,#6366f1 0,transparent 45%),#101636;background-attachment:fixed}
+main{max-width:520px;margin:auto}
+h1{font-size:1.9rem;font-weight:800;margin:8px 0 16px}
+h2{font-size:1.15rem;margin-bottom:8px}
+.glass{background:#ffffff17;border:1px solid #ffffff38;border-radius:22px;padding:18px;margin-bottom:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+label{display:block;font-size:.85rem;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff40;background:#0b102b80;color:#fff;font:inherit}
+button{padding:11px 16px;border:0;border-radius:12px;background:#f4f7ff;color:#141a40;font:600 .95rem 'Be Vietnam Pro',sans-serif;cursor:pointer}
+button.alt{background:#ffffff1f;color:#fff}
+.full{width:100%;margin-top:14px}
+:focus-visible{outline:2px solid #2dd4bf}
+nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;display:flex;gap:4px;padding:6px;margin-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;color:#fff;padding:10px 2px;font-size:.75rem}
+nav button.on{background:#f4f7ff;color:#141a40}
+.item{border-top:1px solid #ffffff30;padding:12px 0;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.item button{margin:8px 6px 0 0;padding:8px 12px;font-size:.8rem}
+#msgs{height:52vh;overflow-y:auto;margin-bottom:10px}
+.row{display:flex;gap:8px}
+.hide{display:none!important}
+#err{color:#ffd0dc;min-height:1.4em;margin-top:8px;font-size:.85rem}
+</style>
 </head>
 <body>
-
-    <div id="toast-container"></div>
-
-    <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
-    <section id="auth-screen">
-        <div class="auth-card">
-            <div class="kaban-logo"><i class="fa-solid fa-cloud"></i></div>
-            <h1 class="brand-title">KABAN-Cloud</h1>
-            <p class="auth-subtitle">Hệ thống dịch vụ & đồng bộ Proxy thời gian thực</p>
-
-            <div class="auth-tabs">
-                <button type="button" class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Đăng nhập</button>
-                <button type="button" class="auth-tab" id="tab-register-btn" onclick="switchAuthTab('register')">Đăng ký</button>
-            </div>
-
-            <form id="login-form" onsubmit="event.preventDefault(); handleLogin(); return false;" novalidate>
-                <div class="form-group">
-                    <label class="form-label" for="login-username">Tên đăng nhập</label>
-                    <div class="input-wrapper">
-                        <i class="fa-regular fa-user"></i>
-                        <input type="text" id="login-username" class="form-control" placeholder="Nhập tên đăng nhập" autocomplete="username">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="login-password">Mật khẩu</label>
-                    <div class="input-wrapper">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password">
-                    </div>
-                </div>
-                <button type="button" onclick="handleLogin()" class="btn btn-primary w-full" style="margin-top: 6px;">
-                    <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
-                </button>
-            </form>
-
-            <form id="register-form" class="hidden" onsubmit="event.preventDefault(); handleRegister(); return false;" novalidate>
-                <div class="form-group">
-                    <label class="form-label" for="reg-username">Tên đăng nhập</label>
-                    <div class="input-wrapper">
-                        <i class="fa-regular fa-user"></i>
-                        <input type="text" id="reg-username" class="form-control" placeholder="Tạo tên đăng nhập" autocomplete="username">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="reg-password">Mật khẩu</label>
-                    <div class="input-wrapper">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="reg-password" class="form-control" placeholder="Tạo mật khẩu" autocomplete="new-password">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="reg-confirm">Xác nhận mật khẩu</label>
-                    <div class="input-wrapper">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <input type="password" id="reg-confirm" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
-                    </div>
-                </div>
-                <button type="button" onclick="handleRegister()" class="btn btn-primary w-full" style="margin-top: 6px;">
-                    <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
-                </button>
-            </form>
-
-            <div id="auth-feedback" class="auth-feedback"></div>
-        </div>
-    </section>
-
-    <!-- MÀN HÌNH CHÍNH -->
-    <section id="app-screen" class="hidden">
-        <header class="top-header">
-            <div class="header-brand">
-                <div class="header-brand-icon"><i class="fa-solid fa-cloud"></i></div>
-                <div>
-                    <div>KABAN-Cloud</div>
-                    <div class="proxy-status" id="proxy-status">
-                        <i class="fa-solid fa-circle" style="font-size: 7px;"></i> Proxy Online
-                    </div>
-                </div>
-            </div>
-            <div class="header-user">
-                <span id="header-username">User</span>
-                <span id="header-role-badge" class="badge-admin hidden">Admin</span>
-                <span class="badge-points"><i class="fa-solid fa-coins"></i> <span id="header-points">0</span></span>
-            </div>
-        </header>
-
-        <main class="main-content">
-            <div id="panel-order" class="tab-panel active">
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-cart-plus"></i> Tạo đơn hàng mới</h2>
-                    </div>
-                    <form id="order-form" onsubmit="event.preventDefault(); handleCreateOrder(); return false;" novalidate>
-                        <div class="grid-2">
-                            <div class="form-group">
-                                <label class="form-label" for="order-item">Tên mục cần đặt</label>
-                                <input type="text" id="order-item" class="form-control" placeholder="VD: Cày thuê rank, Nạp gói...">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="order-game">Name game (acc)</label>
-                                <input type="text" id="order-game" class="form-control" placeholder="VD : acc1">
-                            </div>
-                        </div>
-                        <div class="grid-2">
-                            <div class="form-group">
-                                <label class="form-label" for="order-game-pass">Mật khẩu game</label>
-                                <input type="text" id="order-game-pass" class="form-control" placeholder="Nhập mật khẩu tài khoản game">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="order-contact">Liên hệ (Zalo / Telegram / TikTok / SĐT)</label>
-                                <input type="text" id="order-contact" class="form-control" placeholder="VD: @username, Zalo 09xx, Link FB...">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="order-note">Ghi chú</label>
-                            <textarea id="order-note" class="form-control" placeholder="Tài khoản đăng nhập game, yêu cầu thêm..."></textarea>
-                        </div>
-                        <button type="button" onclick="handleCreateOrder()" class="btn btn-primary w-full">
-                            <i class="fa-solid fa-paper-plane"></i> Gửi đơn ngay
-                        </button>
-                    </form>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Đơn hàng đã đặt</h2>
-                        <span id="order-visibility-label" style="font-size: 12px; color: var(--text-secondary);">Chỉ hiển thị đơn của bạn</span>
-                    </div>
-                    <div id="user-orders-list"></div>
-                </div>
-            </div>
-
-            <div id="panel-account" class="tab-panel">
-                <div class="card profile-hero">
-                    <div class="avatar-circle" id="profile-avatar">U</div>
-                    <h2 id="profile-username" style="font-size: 22px; font-weight: 800;">Username</h2>
-                    <p id="profile-role-text" style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Thành viên</p>
-
-                    <div class="points-display">
-                        <div style="text-align: left;">
-                            <div style="font-size: 12px; color: var(--text-secondary);">Số điểm tích lũy hiện tại</div>
-                            <div class="points-value" id="profile-points">0</div>
-                        </div>
-                        <button type="button" id="btn-checkin" onclick="handleDailyCheckin()" class="btn btn-success">
-                            <i class="fa-solid fa-calendar-check"></i> Điểm danh (+10)
-                        </button>
-                    </div>
-
-                    <div id="checkin-status" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 22px;"></div>
-
-                    <button type="button" onclick="handleLogout()" class="btn btn-danger w-full">
-                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
-                    </button>
-                </div>
-            </div>
-
-            <div id="panel-contact" class="tab-panel">
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-headset"></i> Kênh hỗ trợ trực tiếp</h2>
-                    </div>
-                    <div class="grid-2">
-                        <div class="contact-card">
-                            <div class="contact-info">
-                                <div class="contact-icon icon-tiktok"><i class="fa-brands fa-tiktok"></i></div>
-                                <div>
-                                    <div style="font-size: 12px; color: var(--text-secondary);">TikTok</div>
-                                    <div style="font-size: 15px; font-weight: 800;">h.phongkkk123</div>
-                                </div>
-                            </div>
-                            <div style="display: flex; gap: 6px;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('h.phongkkk123', 'TikTok')"><i class="fa-regular fa-copy"></i></button>
-                                <a href="https://www.tiktok.com/@h.phongkkk123" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                            </div>
-                        </div>
-
-                        <div class="contact-card">
-                            <div class="contact-info">
-                                <div class="contact-icon icon-telegram"><i class="fa-brands fa-telegram"></i></div>
-                                <div>
-                                    <div style="font-size: 12px; color: var(--text-secondary);">Telegram</div>
-                                    <div style="font-size: 15px; font-weight: 800;">vipismod</div>
-                                </div>
-                            </div>
-                            <div style="display: flex; gap: 6px;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('vipismod', 'Telegram')"><i class="fa-regular fa-copy"></i></button>
-                                <a href="https://t.me/vipismod" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="panel-chat" class="tab-panel">
-                <div class="card-header" style="margin-bottom: 10px;">
-                    <h2 class="card-title"><i class="fa-solid fa-comments"></i> Chat Online (Proxy)</h2>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="syncFromProxy(true)">
-                        <i class="fa-solid fa-rotate"></i> Làm mới
-                    </button>
-                </div>
-                <div class="chat-container">
-                    <div class="chat-messages" id="chat-messages"></div>
-                    <form class="chat-input-area" onsubmit="event.preventDefault(); handleSendChat(); return false;" novalidate>
-                        <input type="text" id="chat-input" class="form-control" placeholder="Nhập tin nhắn gửi tới mọi người..." autocomplete="off">
-                        <button type="button" onclick="handleSendChat()" class="btn btn-primary">
-                            <i class="fa-solid fa-paper-plane"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <div id="panel-admin" class="tab-panel hidden">
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Quản lý toàn bộ tài khoản</h2>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <span class="badge-admin" id="admin-user-count">0 tài khoản</span>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="syncFromProxy(true)"><i class="fa-solid fa-rotate"></i> Đồng bộ</button>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Tên tài khoản</th>
-                                    <th>Vai trò</th>
-                                    <th>Số điểm</th>
-                                    <th>Điểm danh gần nhất</th>
-                                    <th>Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-users-tbody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-boxes-stacked"></i> Toàn bộ đơn hàng thành viên</h2>
-                        <span class="badge-points" id="admin-order-count">0 đơn hàng</span>
-                    </div>
-                    <div id="admin-orders-list"></div>
-                </div>
-            </div>
-        </main>
-
-        <nav class="bottom-nav">
-            <button type="button" class="nav-item active" data-tab="order" onclick="switchAppTab('order')">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Đặt đơn</span>
-            </button>
-            <button type="button" class="nav-item" data-tab="account" onclick="switchAppTab('account')">
-                <i class="fa-solid fa-user-circle"></i>
-                <span>Tài khoản</span>
-            </button>
-            <button type="button" class="nav-item" data-tab="contact" onclick="switchAppTab('contact')">
-                <i class="fa-solid fa-headset"></i>
-                <span>Liên hệ</span>
-            </button>
-            <button type="button" class="nav-item" data-tab="chat" onclick="switchAppTab('chat')">
-                <i class="fa-solid fa-comments"></i>
-                <span>Chat Online</span>
-            </button>
-            <button type="button" class="nav-item hidden" id="nav-admin-btn" data-tab="admin" onclick="switchAppTab('admin')">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>Admin Panel</span>
-            </button>
-        </nav>
-    </section>
-
-    <script>
-        /* =========================================================
-           ĐA LUỒNG PROXY ĐỒNG BỘ (ntfy.sh chính + dự phòng + poll)
-           ========================================================= */
-        const PROXY_CHANNELS = [
-            'kaban_cloud_vipismod_sync_2026',
-            'kaban_cloud_vipismod_relay_v3'
-        ];
-        const PROXY_BASE = 'https://ntfy.sh';
-
-        const DB_KEYS = {
-            USERS: 'kaban_users_v3',
-            ORDERS: 'kaban_orders_v3',
-            CHATS: 'kaban_chats_v3',
-            SESSION: 'kaban_session_v3',
-            SEEN_IDS: 'kaban_seen_ids_v3'
-        };
-
-        const _SYS_ROOT_U = 'admin';
-        const _SYS_ROOT_P = 'demigodliy';
-
-        const memStore = new Map();
-        let pollTimer = null;
-        let sseList = [];
-
-        function getStorage(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                if (raw !== null) return JSON.parse(raw);
-            } catch (e) {}
-            return memStore.has(key) ? memStore.get(key) : fallback;
-        }
-
-        function setStorage(key, val) {
-            memStore.set(key, val);
-            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-        }
-
-        function removeStorage(key) {
-            memStore.delete(key);
-            try { localStorage.removeItem(key); } catch (e) {}
-        }
-
-        function initDatabase() {
-            let users = getStorage(DB_KEYS.USERS, []);
-            if (!Array.isArray(users)) users = [];
-            if (!users.some(u => u && u.username === _SYS_ROOT_U)) {
-                users.push({
-                    username: _SYS_ROOT_U,
-                    password: _SYS_ROOT_P,
-                    role: 'admin',
-                    points: 9999,
-                    lastCheckin: null,
-                    createdAt: new Date().toISOString()
-                });
-            }
-            setStorage(DB_KEYS.USERS, users);
-            if (!Array.isArray(getStorage(DB_KEYS.ORDERS, null))) setStorage(DB_KEYS.ORDERS, []);
-            if (!Array.isArray(getStorage(DB_KEYS.CHATS, null))) {
-                setStorage(DB_KEYS.CHATS, [{
-                    id: 'sys_welcome',
-                    sender: 'KABAN-Cloud',
-                    role: 'system',
-                    text: 'Chào mừng đến với Chat Online qua Proxy! Tất cả thành viên đều nhìn thấy tin nhắn của nhau.',
-                    time: formatTime(new Date())
-                }]);
-            }
-            if (!Array.isArray(getStorage(DB_KEYS.SEEN_IDS, null))) setStorage(DB_KEYS.SEEN_IDS, []);
-        }
-
-        function markEventSeen(eventId) {
-            if (!eventId) return false;
-            const seen = getStorage(DB_KEYS.SEEN_IDS, []);
-            if (seen.includes(eventId)) return true;
-            seen.push(eventId);
-            if (seen.length > 500) seen.splice(0, seen.length - 500);
-            setStorage(DB_KEYS.SEEN_IDS, seen);
-            return false;
-        }
-
-        async function pushToProxy(eventObj) {
-            const payloadObj = { ...eventObj, _eid: eventObj._eid || ('ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)) };
-            markEventSeen(payloadObj._eid);
-            const body = JSON.stringify(payloadObj);
-
-            const results = await Promise.allSettled(
-                PROXY_CHANNELS.map(ch =>
-                    fetch(`${PROXY_BASE}/${ch}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'text/plain; charset=utf-8',
-                            'Title': 'KABAN_SYNC'
-                        },
-                        body
-                    })
-                )
-            );
-            const ok = results.some(r => r.status === 'fulfilled' && r.value && r.value.ok);
-            updateProxyStatus(ok);
-            return ok;
-        }
-
-        function applyProxyEvent(ev) {
-            if (!ev || !ev.type) return false;
-            if (ev._eid && markEventSeen(ev._eid)) return false;
-
-            let changed = false;
-            if (ev.type === 'register' && ev.user && ev.user.username) {
-                const users = getStorage(DB_KEYS.USERS, []);
-                if (!users.some(u => u.username.toLowerCase() === ev.user.username.toLowerCase())) {
-                    users.push(ev.user);
-                    setStorage(DB_KEYS.USERS, users);
-                    changed = true;
-                }
-            } else if (ev.type === 'points' && ev.username) {
-                const users = getStorage(DB_KEYS.USERS, []);
-                const idx = users.findIndex(u => u.username === ev.username);
-                if (idx !== -1) {
-                    users[idx].points = Math.max(0, Number(ev.points) || 0);
-                    if (ev.lastCheckin) users[idx].lastCheckin = ev.lastCheckin;
-                    setStorage(DB_KEYS.USERS, users);
-                    changed = true;
-                }
-            } else if (ev.type === 'delete_user' && ev.username && ev.username !== _SYS_ROOT_U) {
-                const users = getStorage(DB_KEYS.USERS, []);
-                const filtered = users.filter(u => u.username !== ev.username);
-                if (filtered.length !== users.length) {
-                    setStorage(DB_KEYS.USERS, filtered);
-                    changed = true;
-                }
-            } else if (ev.type === 'order' && ev.order && ev.order.id) {
-                const orders = getStorage(DB_KEYS.ORDERS, []);
-                if (!orders.some(o => o.id === ev.order.id)) {
-                    orders.unshift(ev.order);
-                    setStorage(DB_KEYS.ORDERS, orders);
-                    changed = true;
-                }
-            } else if (ev.type === 'chat' && ev.chat && ev.chat.id) {
-                const chats = getStorage(DB_KEYS.CHATS, []);
-                if (!chats.some(c => c.id === ev.chat.id)) {
-                    chats.push(ev.chat);
-                    setStorage(DB_KEYS.CHATS, chats);
-                    changed = true;
-                }
-            }
-            return changed;
-        }
-
-        function parseProxyRow(rawLine) {
-            if (!rawLine || !rawLine.trim()) return false;
-            try {
-                const row = JSON.parse(rawLine);
-                if (row && row.event === 'message' && row.message) {
-                    return applyProxyEvent(JSON.parse(row.message));
-                }
-                if (row && row.message) {
-                    return applyProxyEvent(JSON.parse(row.message));
-                }
-            } catch (e) {}
-            return false;
-        }
-
-        async function syncFromProxy(showNotice = false) {
-            let anyOk = false;
-            let changed = false;
-
-            await Promise.allSettled(
-                PROXY_CHANNELS.map(async (ch) => {
-                    try {
-                        const res = await fetch(`${PROXY_BASE}/${ch}/json?poll=1&since=48h`, { cache: 'no-store' });
-                        if (!res.ok) return;
-                        anyOk = true;
-                        const text = await res.text();
-                        text.split('\n').forEach(line => {
-                            if (parseProxyRow(line)) changed = true;
-                        });
-                    } catch (e) {}
-                })
-            );
-
-            updateProxyStatus(anyOk);
-            if (changed || showNotice) renderAppState();
-            if (showNotice) {
-                showToast(anyOk ? 'Đã đồng bộ dữ liệu mới nhất từ Proxy!' : 'Không thể kết nối Proxy lúc này.', anyOk ? 'success' : 'error');
-            }
-        }
-
-        function connectProxyStream() {
-            sseList.forEach(es => { try { es.close(); } catch (e) {} });
-            sseList = [];
-
-            PROXY_CHANNELS.forEach(ch => {
-                try {
-                    const es = new EventSource(`${PROXY_BASE}/${ch}/sse?since=1m`);
-                    es.onopen = () => updateProxyStatus(true);
-                    es.onmessage = (e) => {
-                        if (parseProxyRow(e.data)) renderAppState();
-                    };
-                    es.onerror = () => {};
-                    sseList.push(es);
-                } catch (e) {}
-            });
-
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(() => {
-                syncFromProxy(false);
-            }, 4000);
-        }
-
-        function updateProxyStatus(online) {
-            const el = document.getElementById('proxy-status');
-            if (!el) return;
-            el.style.color = online ? 'var(--success)' : 'var(--warning)';
-            el.innerHTML = `<i class="fa-solid fa-circle" style="font-size: 7px;"></i> ${online ? 'Proxy Online' : 'Đang kết nối lại...'}`;
-        }
-
-        function showToast(msg, type = 'info') {
-            const c = document.getElementById('toast-container');
-            if (!c) return;
-            const t = document.createElement('div');
-            t.className = `toast ${type}`;
-            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-            t.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(msg)}</span>`;
-            c.appendChild(t);
-            setTimeout(() => t.remove(), 3200);
-        }
-
-        function setAuthFeedback(msg, ok = false) {
-            const el = document.getElementById('auth-feedback');
-            if (!el) return;
-            el.textContent = msg || '';
-            el.classList.toggle('ok', Boolean(ok));
-        }
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function formatTime(d) {
-            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' +
-                   d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        }
-
-        function copyText(text, label) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text)
-                    .then(() => showToast(`Đã copy ${label}: ${text}`, 'success'))
-                    .catch(() => showToast(`Copy thủ công: ${text}`, 'info'));
-            } else {
-                showToast(`Copy thủ công: ${text}`, 'info');
-            }
-        }
-
-        function getCurrentUser() {
-            const username = getStorage(DB_KEYS.SESSION, null);
-            if (!username) return null;
-            return getStorage(DB_KEYS.USERS, []).find(u => u && u.username === username) || null;
-        }
-
-        function switchAuthTab(tab) {
-            setAuthFeedback('');
-            const isLogin = tab === 'login';
-            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-            document.getElementById('register-form').classList.toggle('hidden', isLogin);
-            document.getElementById('tab-login-btn').classList.toggle('active', isLogin);
-            document.getElementById('tab-register-btn').classList.toggle('active', !isLogin);
-        }
-
-        async function handleRegister() {
-            const username = document.getElementById('reg-username').value.trim();
-            const password = document.getElementById('reg-password').value;
-            const confirm = document.getElementById('reg-confirm').value;
-
-            if (username.length < 3) { setAuthFeedback('Tên đăng nhập ít nhất 3 ký tự!'); return; }
-            if (password.length < 4) { setAuthFeedback('Mật khẩu ít nhất 4 ký tự!'); return; }
-            if (password !== confirm) { setAuthFeedback('Mật khẩu xác nhận không khớp!'); return; }
-
-            const users = getStorage(DB_KEYS.USERS, []);
-            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-                setAuthFeedback('Tên đăng nhập này đã tồn tại!');
-                return;
-            }
-
-            const newUser = {
-                username, password, role: 'user',
-                points: 0, lastCheckin: null,
-                createdAt: new Date().toISOString()
-            };
-            users.push(newUser);
-            setStorage(DB_KEYS.USERS, users);
-            await pushToProxy({ type: 'register', user: newUser });
-
-            document.getElementById('register-form').reset();
-            switchAuthTab('login');
-            document.getElementById('login-username').value = username;
-            setAuthFeedback('Đăng ký thành công! Hãy đăng nhập.', true);
-            showToast('Tạo tài khoản thành công!', 'success');
-        }
-
-        async function handleLogin() {
-            const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value;
-            if (!username || !password) { setAuthFeedback('Vui lòng nhập đầy đủ thông tin!'); return; }
-
-            initDatabase();
-            await syncFromProxy(false);
-
-            const users = getStorage(DB_KEYS.USERS, []);
-            const user = users.find(u =>
-                u &&
-                (u.username === username || (u.role !== 'admin' && u.username.toLowerCase() === username.toLowerCase())) &&
-                u.password === password
-            );
-            if (!user) {
-                setAuthFeedback('Sai tên đăng nhập hoặc mật khẩu.');
-                return;
-            }
-
-            setStorage(DB_KEYS.SESSION, user.username);
-            setAuthFeedback('');
-            document.getElementById('login-form').reset();
-            showToast(`Xin chào, ${user.username}!`, 'success');
-            renderAppState();
-        }
-
-        function handleLogout() {
-            removeStorage(DB_KEYS.SESSION);
-            showToast('Đã đăng xuất.', 'info');
-            renderAppState();
-        }
-
-        function renderAppState() {
-            const user = getCurrentUser();
-            const authScreen = document.getElementById('auth-screen');
-            const appScreen = document.getElementById('app-screen');
-            const navAdminBtn = document.getElementById('nav-admin-btn');
-            const panelAdmin = document.getElementById('panel-admin');
-            const roleBadge = document.getElementById('header-role-badge');
-
-            if (!user) {
-                authScreen.classList.remove('hidden');
-                appScreen.classList.add('hidden');
-                return;
-            }
-
-            authScreen.classList.add('hidden');
-            appScreen.classList.remove('hidden');
-
-            document.getElementById('header-username').textContent = user.username;
-            document.getElementById('header-points').textContent = user.points;
-            document.getElementById('profile-username').textContent = user.username;
-            document.getElementById('profile-avatar').textContent = user.username.charAt(0).toUpperCase();
-            document.getElementById('profile-points').textContent = user.points;
-
-            const isAdmin = user.role === 'admin' && user.username === _SYS_ROOT_U;
-            roleBadge.classList.toggle('hidden', !isAdmin);
-            navAdminBtn.classList.toggle('hidden', !isAdmin);
-            panelAdmin.classList.toggle('hidden', !isAdmin);
-            document.getElementById('profile-role-text').textContent = isAdmin ? 'Quản trị viên (Admin)' : 'Thành viên';
-            document.getElementById('order-visibility-label').textContent = isAdmin ? 'Đang xem toàn bộ đơn hàng (Admin)' : 'Chỉ hiển thị đơn của bạn';
-            if (!isAdmin && panelAdmin.classList.contains('active')) switchAppTab('order');
-
-            const today = getTodayStr();
-            const btnCheckin = document.getElementById('btn-checkin');
-            const checkinStatus = document.getElementById('checkin-status');
-            if (user.lastCheckin === today) {
-                btnCheckin.disabled = true;
-                btnCheckin.innerHTML = `<i class="fa-solid fa-check"></i> Đã điểm danh hôm nay`;
-                checkinStatus.textContent = 'Bạn đã nhận +10 điểm hôm nay.';
-            } else {
-                btnCheckin.disabled = false;
-                btnCheckin.innerHTML = `<i class="fa-solid fa-calendar-check"></i> Điểm danh (+10)`;
-                checkinStatus.textContent = 'Điểm danh mỗi ngày nhận ngay +10 điểm.';
-            }
-
-            renderUserOrders();
-            renderChatMessages();
-            if (isAdmin) renderAdminPanel();
-        }
-
-        function switchAppTab(tabName) {
-            const user = getCurrentUser();
-            if (tabName === 'admin' && (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U)) return;
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-            const panel = document.getElementById(`panel-${tabName}`);
-            const btn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-            if (panel) panel.classList.add('active');
-            if (btn) btn.classList.add('active');
-            if (tabName === 'chat') scrollChatBottom();
-        }
-
-        async function handleCreateOrder() {
-            const user = getCurrentUser();
-            if (!user) return;
-            const itemName = document.getElementById('order-item').value.trim();
-            const gameName = document.getElementById('order-game').value.trim();
-            const gamePass = document.getElementById('order-game-pass').value.trim();
-            const contact = document.getElementById('order-contact').value.trim();
-            const note = document.getElementById('order-note').value.trim();
-
-            if (!itemName || !gameName || !gamePass || !contact) {
-                return showToast('Vui lòng nhập đầy đủ tên mục, Name game (acc), mật khẩu game và liên hệ!', 'error');
-            }
-
-            const newOrder = {
-                id: 'DH' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
-                username: user.username,
-                itemName, gameName, gamePass, contact,
-                note: note || 'Không có ghi chú',
-                time: formatTime(new Date())
-            };
-
-            const orders = getStorage(DB_KEYS.ORDERS, []);
-            orders.unshift(newOrder);
-            setStorage(DB_KEYS.ORDERS, orders);
-            document.getElementById('order-form').reset();
-            renderAppState();
-
-            const ok = await pushToProxy({ type: 'order', order: newOrder });
-            showToast(ok ? 'Gửi đơn thành công! Đã đồng bộ tới Admin.' : 'Đã lưu cục bộ, đang thử gửi lại qua Proxy...', ok ? 'success' : 'info');
-        }
-
-        function renderUserOrders() {
-            const user = getCurrentUser();
-            if (!user) return;
-            const container = document.getElementById('user-orders-list');
-            const orders = getStorage(DB_KEYS.ORDERS, []);
-            const visible = (user.role === 'admin' && user.username === _SYS_ROOT_U)
-                ? orders
-                : orders.filter(o => o.username === user.username);
-
-            if (visible.length === 0) {
-                container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào.</p></div>`;
-                return;
-            }
-            container.innerHTML = visible.map(o => {
-                const contactVal = o.contact || 'Chưa cung cấp';
-                return `
-                <div class="order-item">
-                    <div class="order-top">
-                        <div>
-                            <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
-                            <div style="font-size:12px;color:var(--accent-2);margin-top:2px;">Người đặt: ${escapeHTML(o.username)}</div>
-                        </div>
-                        <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
-                    </div>
-                    <div class="order-details">
-                        <span><strong>Name game (acc):</strong> ${escapeHTML(o.gameName)}</span>
-                        <span><strong>Mật khẩu:</strong> ${escapeHTML(o.gamePass)}</span>
-                        <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
-                    </div>
-                    <div class="order-contact-row">
-                        <span><i class="fa-solid fa-address-book" style="color:var(--accent-2);"></i> <strong>Liên hệ:</strong> ${escapeHTML(contactVal)}</span>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${escapeHTML(contactVal)}', 'Liên hệ đơn')"><i class="fa-regular fa-copy"></i> Copy</button>
-                    </div>
-                </div>
-            `;
-            }).join('');
-        }
-
-        async function handleDailyCheckin() {
-            const current = getCurrentUser();
-            if (!current) return;
-            const today = getTodayStr();
-            if (current.lastCheckin === today) return showToast('Hôm nay bạn đã điểm danh rồi!', 'error');
-
-            const users = getStorage(DB_KEYS.USERS, []);
-            const idx = users.findIndex(u => u.username === current.username);
-            if (idx !== -1) {
-                users[idx].points += 10;
-                users[idx].lastCheckin = today;
-                setStorage(DB_KEYS.USERS, users);
-                await pushToProxy({ type: 'points', username: current.username, points: users[idx].points, lastCheckin: today });
-                showToast('Điểm danh thành công! +10 điểm.', 'success');
-                renderAppState();
-            }
-        }
-
-        async function handleSendChat() {
-            const user = getCurrentUser();
-            if (!user) return;
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const newMsg = {
-                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                sender: user.username,
-                role: user.role,
-                text,
-                time: formatTime(new Date())
-            };
-
-            const chats = getStorage(DB_KEYS.CHATS, []);
-            chats.push(newMsg);
-            setStorage(DB_KEYS.CHATS, chats);
-            input.value = '';
-            renderChatMessages();
-            scrollChatBottom();
-            await pushToProxy({ type: 'chat', chat: newMsg });
-        }
-
-        function renderChatMessages() {
-            const user = getCurrentUser();
-            if (!user) return;
-            const container = document.getElementById('chat-messages');
-            const chats = getStorage(DB_KEYS.CHATS, []);
-            container.innerHTML = chats.map(m => {
-                const isMine = m.sender === user.username;
-                const roleTag = m.role === 'admin' ? ' <span style="color:#fca5a5;">[Admin]</span>' : '';
-                return `
-                    <div class="chat-bubble ${isMine ? 'mine' : ''}">
-                        <div class="chat-meta"><span>${escapeHTML(m.sender)}${roleTag}</span><span>• ${escapeHTML(m.time)}</span></div>
-                        <div class="chat-text">${escapeHTML(m.text)}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function scrollChatBottom() {
-            const c = document.getElementById('chat-messages');
-            if (c) c.scrollTop = c.scrollHeight;
-        }
-
-        function renderAdminPanel() {
-            const user = getCurrentUser();
-            if (!user || user.role !== 'admin' || user.username !== _SYS_ROOT_U) return;
-
-            const users = getStorage(DB_KEYS.USERS, []);
-            document.getElementById('admin-user-count').textContent = `${users.length} tài khoản`;
-            document.getElementById('admin-users-tbody').innerHTML = users.map(u => {
-                const isSelf = u.username === _SYS_ROOT_U;
-                return `
-                    <tr>
-                        <td><strong>${escapeHTML(u.username)}</strong></td>
-                        <td>${u.role === 'admin' ? '<span class="badge-admin">Admin</span>' : 'User'}</td>
-                        <td><span style="color:var(--success);font-weight:800;">${u.points}</span></td>
-                        <td style="color:var(--text-secondary);">${u.lastCheckin ? escapeHTML(u.lastCheckin) : 'Chưa điểm danh'}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button type="button" class="btn btn-success btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', 10)">+10</button>
-                                <button type="button" class="btn btn-warning btn-sm" onclick="adminAdjustPoints('${escapeHTML(u.username)}', -10)">-10</button>
-                                ${isSelf ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${escapeHTML(u.username)}')"><i class="fa-solid fa-trash"></i></button>`}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            const orders = getStorage(DB_KEYS.ORDERS, []);
-            document.getElementById('admin-order-count').textContent = `${orders.length} đơn hàng`;
-            const oc = document.getElementById('admin-orders-list');
-            if (orders.length === 0) {
-                oc.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Chưa có đơn hàng nào từ thành viên.</p></div>`;
-                return;
-            }
-            oc.innerHTML = orders.map(o => {
-                const contactVal = o.contact || 'Chưa cung cấp';
-                return `
-                <div class="order-item">
-                    <div class="order-top">
-                        <div>
-                            <div class="order-name">#${escapeHTML(o.id)} - ${escapeHTML(o.itemName)}</div>
-                            <div style="font-size:13px;color:var(--warning);font-weight:700;margin-top:2px;">
-                                <i class="fa-regular fa-user"></i> Người đặt: ${escapeHTML(o.username)}
-                            </div>
-                        </div>
-                        <div class="order-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(o.time)}</div>
-                    </div>
-                    <div class="order-details">
-                        <span><strong>Name game (acc):</strong> ${escapeHTML(o.gameName)}</span>
-                        <span><strong>Mật khẩu game:</strong> ${escapeHTML(o.gamePass)}</span>
-                        <span><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</span>
-                    </div>
-                    <div class="order-contact-row">
-                        <span><i class="fa-solid fa-address-book" style="color:var(--warning);"></i> <strong>Liên hệ thông báo:</strong> ${escapeHTML(contactVal)}</span>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${escapeHTML(contactVal)}', 'Liên hệ khách')"><i class="fa-regular fa-copy"></i> Copy liên hệ</button>
-                    </div>
-                </div>
-            `;
-            }).join('');
-        }
-
-        async function adminAdjustPoints(username, delta) {
-            const users = getStorage(DB_KEYS.USERS, []);
-            const idx = users.findIndex(u => u.username === username);
-            if (idx === -1) return;
-            users[idx].points = Math.max(0, users[idx].points + delta);
-            setStorage(DB_KEYS.USERS, users);
-            await pushToProxy({ type: 'points', username, points: users[idx].points });
-            showToast(`Đã ${delta > 0 ? 'cộng' : 'trừ'} ${Math.abs(delta)} điểm cho ${username}`, 'success');
-            renderAppState();
-        }
-
-        async function adminDeleteUser(username) {
-            if (username === _SYS_ROOT_U) return;
-            if (!confirm(`Xóa tài khoản "${username}"?`)) return;
-            setStorage(DB_KEYS.USERS, getStorage(DB_KEYS.USERS, []).filter(u => u.username !== username));
-            await pushToProxy({ type: 'delete_user', username });
-            showToast(`Đã xóa tài khoản ${username}`, 'info');
-            renderAppState();
-        }
-
-        window.addEventListener('storage', (e) => {
-            if (Object.values(DB_KEYS).includes(e.key)) renderAppState();
-        });
-
-        initDatabase();
-        renderAppState();
-        syncFromProxy(false);
-        connectProxyStream();
-    </script>
+<main>
+<h1>Vipismod đặt đơn</h1>
+
+<section id="auth" class="glass">
+  <h2>Đăng nhập hoặc tạo tài khoản</h2>
+  <label for="u">Tên tài khoản</label><input id="u" autocomplete="username">
+  <label for="p">Mật khẩu</label><input id="p" type="password" autocomplete="current-password">
+  <button class="full" id="in">Đăng nhập</button>
+  <button class="full alt" id="up">Tạo tài khoản</button>
+  <p id="err"></p>
+</section>
+
+<div id="app" class="hide">
+  <section class="glass page" id="order">
+    <h2>Đặt đơn</h2>
+    <label for="game">Game cần đặt đơn</label><input id="game" maxlength="80">
+    <label for="acc">Name acc</label><input id="acc" maxlength="80" autocomplete="off">
+    <label for="pass">Mật khẩu (acc)</label><input id="pass" type="password" maxlength="100" autocomplete="new-password">
+    <label for="contact">Liên hệ ở đâu</label><input id="contact" maxlength="100" placeholder="VD: tiktok, discord...">
+    <button class="full" id="send">Gửi đơn</button>
+  </section>
+
+  <section class="glass page hide" id="chat">
+    <h2>Chat online</h2>
+    <div id="msgs"></div>
+    <div class="row"><input id="text" maxlength="300" placeholder="Nhập tin nhắn (đừng gửi mật khẩu)"><button id="say">Gửi</button></div>
+  </section>
+
+  <section class="glass page hide" id="help">
+    <h2>Liên hệ admin</h2>
+    <p class="item">TikTok: h.phongkkk123</p>
+    <p class="item">Discord: kinkk9</p>
+    <p class="item">Telegram: Vipismod</p>
+  </section>
+
+  <section class="page hide" id="me">
+    <div class="glass"><h2>Thông tin tài khoản</h2><div class="item" id="info"></div><button class="alt" id="out">Đăng xuất</button></div>
+    <div class="glass"><h2>Đơn đã đặt</h2><div id="mine"></div></div>
+  </section>
+
+  <section class="page hide" id="admin">
+    <div class="glass"><h2>Đơn thành viên đặt</h2><div id="all"></div></div>
+    <div class="glass"><h2>Tài khoản thành viên</h2><div id="members"></div></div>
+  </section>
+
+  <nav class="glass">
+    <button data-p="order" class="on">Đặt đơn</button><button data-p="chat">Chat</button><button data-p="help">Liên hệ</button><button data-p="me">Tài khoản</button><button data-p="admin" id="tab" class="hide">Admin</button>
+  </nav>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+window.onerror=m=>{document.getElementById('err').textContent='Lỗi tải web: '+m};
+if(!window.firebase) document.getElementById('err').textContent='Không tải được Firebase. Hãy mở web bằng Chrome/Safari, có mạng.';
+// DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
+firebase.initializeApp({
+  apiKey: "API_KEY",
+  authDomain: "PROJECT.firebaseapp.com",
+  databaseURL: "https://PROJECT-default-rtdb.firebaseio.com",
+  projectId: "PROJECT"
+});
+const auth=firebase.auth(), db=firebase.database();
+const $=id=>document.getElementById(id);
+const time=t=>new Date(t).toLocaleString('vi-VN');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+let me,name;
+
+function login(create){
+  const u=$('u').value.trim().toLowerCase(), p=$('p').value;
+  if(!/^[a-z0-9_]{3,20}$/.test(u)) return $('err').textContent='Tên gồm 3-20 ký tự: chữ không dấu, số, _';
+  if(p.length<6) return $('err').textContent='Mật khẩu cần ít nhất 6 ký tự.';
+  if(firebase.app().options.apiKey==='API_KEY') return $('err').textContent='Web chưa gắn cấu hình Firebase. Hãy dán cấu hình vào index.html.';
+  $('err').textContent='Đang xử lý...';
+  const f=create?'createUserWithEmailAndPassword':'signInWithEmailAndPassword';
+  auth[f](u+'@vipismod.app',p).catch(e=>$('err').textContent=explain(e));
+}
+function explain(e){
+  const m={
+    'auth/operation-not-allowed':'Chưa bật Email/Password trong Firebase Authentication.',
+    'auth/configuration-not-found':'Chưa bật Authentication trong Firebase.',
+    'auth/email-already-in-use':'Tên này đã có người dùng. Hãy bấm Đăng nhập.',
+    'auth/invalid-credential':'Sai tên tài khoản hoặc mật khẩu.',
+    'auth/unauthorized-domain':'Tên miền web chưa được thêm trong Authentication > Settings.',
+    'auth/network-request-failed':'Không kết nối được. Kiểm tra mạng.'
+  };
+  return (m[e.code]||'Lỗi: '+e.message)+' ('+(e.code||'')+')';
+}
+$('in').onclick=()=>login(false);
+$('up').onclick=()=>login(true);
+$('out').onclick=()=>auth.signOut().then(()=>location.reload());
+
+auth.onAuthStateChanged(async user=>{
+  if(!user) return;
+  me=user.uid; name=user.email.split('@')[0];
+  $('auth').classList.add('hide'); $('app').classList.remove('hide');
+  const device=navigator.userAgent.slice(0,250);
+  try{await db.ref('users/'+me).set({name,device,seen:Date.now()})}
+  catch(e){alert('Đăng nhập được nhưng database từ chối. Kiểm tra databaseURL và Rules. '+e.message)}
+  $('info').textContent=`Tên: ${name}\nThiết bị: ${device}\nMàn hình: ${screen.width}x${screen.height}\nNgôn ngữ: ${navigator.language}`;
+
+  db.ref('orders/'+me).on('value',s=>list($('mine'),s.val(),me,false));
+  db.ref('chat').limitToLast(60).on('value',s=>{
+    $('msgs').replaceChildren(...Object.values(s.val()||{}).map(m=>el('p',`${m.name}: ${m.text}`,'item')));
+    $('msgs').scrollTop=1e9;
+  });
+
+  const isAdmin=(await db.ref('admins/'+me).get()).val()===true;
+  if(!isAdmin) return;
+  $('tab').classList.remove('hide');
+  db.ref('orders').on('value',s=>{
+    $('all').replaceChildren();
+    Object.entries(s.val()||{}).forEach(([uid,o])=>list($('all'),o,uid,true,true));
+    if(!s.exists()) $('all').textContent='Chưa có đơn nào.';
+  });
+  db.ref('users').on('value',s=>$('members').replaceChildren(...Object.entries(s.val()||{}).filter(([id])=>id!==me)
+    .map(([,m])=>el('p',`${m.name}\n${m.device}\nHoạt động: ${time(m.seen)}`,'item'))));
+});
+
+function list(box,data,uid,admin,append){
+  if(!append) box.replaceChildren();
+  const rows=Object.entries(data||{}).reverse();
+  if(!rows.length&&!append) box.textContent='Chưa có đơn. Vào mục Đặt đơn để gửi.';
+  rows.forEach(([id,o])=>{
+    let t=`${o.game} (${o.status})\n${time(o.time)}\nAcc: ${o.acc}\nLiên hệ: ${o.contact}`;
+    if(admin) t=`Khách: ${o.by}\n${t}\nMật khẩu: ${o.pass||'đã xoá'}`;
+    if(o.reply) t+=`\nAdmin phản hồi: ${o.reply}`;
+    const d=el('div',t,'item');
+    if(admin){
+      const ref=db.ref(`orders/${uid}/${id}`);
+      const btn=(label,fn)=>{const b=el('button',label);b.onclick=fn;d.append(b)};
+      d.append(el('br',''));
+      btn('Phản hồi',()=>{const r=prompt('Nội dung phản hồi:',o.reply||'');if(r!==null)ref.update({reply:r})});
+      btn('Đang làm',()=>ref.update({status:'Đang làm'}));
+      btn('Hoàn thành',()=>ref.update({status:'Hoàn thành',pass:''}));
+    }
+    box.append(d);
+  });
+}
+
+$('send').onclick=async()=>{
+  const o={};
+  for(const k of ['game','acc','pass','contact']){o[k]=$(k).value.trim();if(!o[k])return alert('Bạn điền đủ 4 ô nhé.')}
+  try{
+    await db.ref('orders/'+me).push({...o,by:name,status:'Chờ xử lý',time:Date.now()});
+    ['game','acc','pass','contact'].forEach(k=>$(k).value='');
+    alert('Đã gửi đơn. Xem phản hồi ở mục Tài khoản.');
+  }catch(e){alert('Chưa gửi được đơn, thử lại nhé.')}
+};
+$('say').onclick=()=>{
+  const text=$('text').value.trim();
+  if(text){db.ref('chat').push({uid:me,name,text});$('text').value=''}
+};
+$('text').onkeydown=e=>{if(e.key==='Enter')$('say').click()};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hide',x.id!==b.dataset.p));
+});
+</script>
 </body>
 </html>
