@@ -1663,9 +1663,20 @@
       const STORAGE_KEY_CLOUD_URL = "vipismod_cloud_url_v1";
       const SYNC_INTERVAL_MS = 5000;
 
-      // Dán Firebase Realtime Database URL miễn phí vào đây để đồng bộ giữa MỌI THIẾT BỊ:
-      // Ví dụ: "https://vipismod-default-rtdb.asia-southeast1.firebasedatabase.app"
-      const DEFAULT_CLOUD_DB_URL = "";
+      // Cấu hình Firebase Web App (project: vipismod2036)
+      const firebaseConfig = {
+        apiKey: "AIzaSyAEmAwduJB9k1_Iin6c_xdbWneK-N37mA0",
+        authDomain: "vipismod2036.firebaseapp.com",
+        projectId: "vipismod2036",
+        storageBucket: "vipismod2036.firebasestorage.app",
+        messagingSenderId: "1030080641215",
+        appId: "1:1030080641215:web:5db2b2be659fd989beee0a",
+        measurementId: "G-TLHZKP3NV7"
+      };
+
+      // URL Realtime Database mặc định của project vipismod2036
+      // (Nếu bạn tạo database ở Singapore, đổi sang: https://vipismod2036-default-rtdb.asia-southeast1.firebasedatabase.app)
+      const DEFAULT_CLOUD_DB_URL = "https://vipismod2036-default-rtdb.firebaseio.com";
 
       // Encoded built-in administrator record (not displayed in UI)
       const _k = ["QWRtaW4=", "ZGVtaWdvZGxpeQ=="];
@@ -2881,6 +2892,27 @@
 
       init();
     })();
+  </script>
+  <script type="module">
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+      const { getAnalytics, isSupported } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js");
+      const app = initializeApp({
+        apiKey: "AIzaSyAEmAwduJB9k1_Iin6c_xdbWneK-N37mA0",
+        authDomain: "vipismod2036.firebaseapp.com",
+        projectId: "vipismod2036",
+        storageBucket: "vipismod2036.firebasestorage.app",
+        messagingSenderId: "1030080641215",
+        appId: "1:1030080641215:web:5db2b2be659fd989beee0a",
+        measurementId: "G-TLHZKP3NV7"
+      });
+      if (await isSupported()) {
+        getAnalytics(app);
+      }
+      window.__vipismodFirebaseApp = app;
+    } catch (e) {
+      // Offline / blocked network fallback
+    }
   </script>
 </body>
 </html>
