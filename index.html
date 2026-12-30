@@ -528,14 +528,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 9px 8px;
+      gap: 3px;
+      padding: 8px 4px;
       border-radius: 14px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.73rem;
-      line-height: 1.2;
+      font-size: 0.68rem;
+      line-height: 1.15;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
@@ -872,10 +872,11 @@
     th {
       color: #94a3b8;
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
     }
 
     tr:last-child td {
@@ -1290,13 +1291,13 @@
           <div class="order-grid">
             <div class="form-group">
               <label class="form-label" for="order-acc-name">Tên acc</label>
-              <input id="order-acc-name" class="form-input no-icon" type="text" placeholder="VD: vipismodd33" required />
+              <input id="order-acc-name" class="form-input no-icon" type="text" placeholder="VD: vipismodd33" autocomplete="off" data-lpignore="true" data-1p-ignore required />
             </div>
 
             <div class="form-group">
               <label class="form-label" for="order-acc-pass">Mật khẩu acc</label>
               <div class="input-wrap">
-                <input id="order-acc-pass" class="form-input no-icon has-toggle" type="password" placeholder="VD: vipismod-mk" required />
+                <input id="order-acc-pass" class="form-input no-icon has-toggle" type="password" placeholder="VD: vipismod-mk" autocomplete="new-password" data-lpignore="true" data-1p-ignore required />
                 <button type="button" class="pw-toggle" data-target="order-acc-pass" aria-label="Hiện/ẩn mật khẩu">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 </button>
@@ -1508,10 +1509,11 @@
           </div>
         </div>
 
-        <div class="admin-section-tabs">
+        <div class="admin-section-tabs" style="flex-wrap: wrap;">
           <button type="button" class="admin-sub-btn active" data-admin-view="orders">Đơn thành viên</button>
           <button type="button" class="admin-sub-btn" data-admin-view="users">Tài khoản thành viên</button>
           <button type="button" class="admin-sub-btn" data-admin-view="topups" id="admin-topups-tab-btn">Lịch sử nạp thẻ</button>
+          <button type="button" class="admin-sub-btn" data-admin-view="cloud">Đồng bộ Cloud</button>
         </div>
 
         <div id="admin-orders-view">
@@ -1552,6 +1554,28 @@
           </div>
         </div>
 
+        <div id="admin-cloud-view" style="display: none;">
+          <div class="topup-note" id="cloud-status-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+            <span id="cloud-status-desc">Chế độ hiện tại: Chỉ lưu trên trình duyệt này (chưa kết nối Firebase). Khi khác máy (điện thoại ↔ CloudPhone) sẽ không thấy đơn của nhau.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cloud-url-input">Firebase Realtime Database URL (để đồng bộ mọi điện thoại 5s/lần)</label>
+            <input id="cloud-url-input" class="form-input no-icon mono" type="url" placeholder="VD: https://ten-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+          </div>
+
+          <div class="inline-actions" style="flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn btn-primary" id="save-cloud-url-btn" style="width: auto; padding: 10px 18px;">Lưu &amp; Đồng bộ ngay</button>
+            <button type="button" class="btn btn-ghost" id="push-cloud-btn">Đẩy dữ liệu hiện tại lên Cloud</button>
+            <button type="button" class="btn btn-danger" id="clear-cloud-btn">Ngắt kết nối</button>
+          </div>
+
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 14px; line-height: 1.55;">
+            Để <strong>tất cả người dùng</strong> tự động đồng bộ cùng 1 database (không cần nhập tay trên từng máy), hãy dán URL Firebase Realtime Database vào biến <span class="mono">DEFAULT_CLOUD_DB_URL</span> ở đầu phần <span class="mono">&lt;script&gt;</span> trong file <span class="mono">index.html</span> rồi đẩy lại lên GitHub Pages hoặc Cloudflare Pages.
+          </p>
+        </div>
+
         <div id="admin-topups-view" style="display: none;">
           <div class="table-wrap">
             <table>
@@ -1590,25 +1614,25 @@
       </footer>
       <!-- Bottom Navigation -->
       <nav class="nav-bar" aria-label="Menu chính">
-        <button type="button" class="nav-btn active" data-panel="panel-order">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <button type="button" class="nav-btn active" data-panel="panel-order" title="1. Đặt đơn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
           <span>1. Đặt đơn</span>
         </button>
-        <button type="button" class="nav-btn" data-panel="panel-contact">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <button type="button" class="nav-btn" data-panel="panel-contact" title="2. Liên hệ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           <span>2. Liên hệ</span>
         </button>
-        <button type="button" class="nav-btn" data-panel="panel-account">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          <span>3. Thông tin tài khoản</span>
+        <button type="button" class="nav-btn" data-panel="panel-account" title="3. Thông tin tài khoản">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>3. Tài khoản</span>
         </button>
-        <button type="button" class="nav-btn" data-panel="panel-topup">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-          <span>4. Nạp thẻ cào</span>
+        <button type="button" class="nav-btn" data-panel="panel-topup" title="4. Nạp thẻ cào">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          <span>4. Nạp thẻ</span>
         </button>
-        <button type="button" class="nav-btn admin-tab" data-panel="panel-admin" id="nav-admin-btn" style="display: none;">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          <span>4. Admin Panel</span>
+        <button type="button" class="nav-btn admin-tab" data-panel="panel-admin" id="nav-admin-btn" style="display: none;" title="5. Admin Panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>5. Admin</span>
         </button>
       </nav>
     </main>
@@ -1636,7 +1660,12 @@
       const STORAGE_KEY_ORDERS = "vipismod_orders_v1";
       const STORAGE_KEY_TOPUPS = "vipismod_topups_v1";
       const STORAGE_KEY_SESSION = "vipismod_session_v1";
+      const STORAGE_KEY_CLOUD_URL = "vipismod_cloud_url_v1";
       const SYNC_INTERVAL_MS = 5000;
+
+      // Dán Firebase Realtime Database URL miễn phí vào đây để đồng bộ giữa MỌI THIẾT BỊ:
+      // Ví dụ: "https://vipismod-default-rtdb.asia-southeast1.firebasedatabase.app"
+      const DEFAULT_CLOUD_DB_URL = "";
 
       // Encoded built-in administrator record (not displayed in UI)
       const _k = ["QWRtaW4=", "ZGVtaWdvZGxpeQ=="];
@@ -1756,6 +1785,113 @@
         return list;
       }
 
+      function normalizeCloudUrl(url) {
+        const clean = String(url || "").trim().replace(/\/+$/, "");
+        if (!clean || !clean.startsWith("https://")) return "";
+        return clean;
+      }
+
+      function getCloudUrl() {
+        const saved = normalizeCloudUrl(readStore(STORAGE_KEY_CLOUD_URL, ""));
+        return saved || normalizeCloudUrl(DEFAULT_CLOUD_DB_URL);
+      }
+
+      function updateSyncChannelBadge(connected, labelText) {
+        const el = document.getElementById("proxy-status-text");
+        if (el) el.textContent = labelText;
+        const desc = document.getElementById("cloud-status-desc");
+        if (desc) {
+          desc.textContent = connected
+            ? "Đã kết nối Cloud Sync (Firebase RTDB) — Tự động đồng bộ đơn, thẻ nạp và tài khoản giữa mọi thiết bị mỗi 5 giây."
+            : "Chế độ hiện tại: Chỉ lưu trên trình duyệt này (chưa kết nối Firebase). Khi khác máy (điện thoại ↔ CloudPhone) sẽ không thấy đơn của nhau.";
+        }
+      }
+
+      let cloudBusy = false;
+
+      function mergeByKey(localArr, remoteArr, keyFn) {
+        const map = new Map();
+        (Array.isArray(remoteArr) ? remoteArr : []).forEach((item) => {
+          if (item) map.set(keyFn(item), item);
+        });
+        (Array.isArray(localArr) ? localArr : []).forEach((item) => {
+          if (!item) return;
+          const k = keyFn(item);
+          if (!map.has(k)) {
+            map.set(k, item);
+          } else {
+            const existing = map.get(k);
+            const lt = new Date(item.updatedAt || item.createdAt || 0).getTime();
+            const rt = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
+            if (lt > rt) map.set(k, item);
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      async function pushToCloud() {
+        const base = getCloudUrl();
+        if (!base) return false;
+        try {
+          const payload = {
+            users: state.users,
+            orders: state.orders,
+            topups: state.topups,
+            updatedAt: new Date().toISOString()
+          };
+          const res = await fetch(base + "/vipismod_data.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncChannelBadge(true, "Kênh đồng bộ: Cloud Firebase (đa thiết bị 5s)");
+          return true;
+        } catch (e) {
+          updateSyncChannelBadge(false, "Kênh đồng bộ: Lỗi Cloud — đang dùng LocalStorage");
+          return false;
+        }
+      }
+
+      async function pullFromCloudAndMerge() {
+        const base = getCloudUrl();
+        if (!base || cloudBusy) return false;
+        cloudBusy = true;
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(base + "/vipismod_data.json", { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            const mergedUsers = mergeByKey(state.users, remote.users, (u) => u.username);
+            const mergedOrders = mergeByKey(state.orders, remote.orders, (o) => o.id);
+            const mergedTopups = mergeByKey(state.topups, remote.topups, (t) => t.id);
+
+            state.users = mergedUsers.map((u) => ({
+              ...u,
+              balance: u.username === ADMIN_NAME && (typeof u.balance !== "number" || u.balance === 0)
+                ? ADMIN_DEFAULT_BALANCE
+                : (typeof u.balance === "number" ? u.balance : 0)
+            }));
+            state.orders = mergedOrders;
+            state.topups = mergedTopups;
+
+            writeStore(STORAGE_KEY_USERS, state.users);
+            writeStore(STORAGE_KEY_ORDERS, state.orders);
+            writeStore(STORAGE_KEY_TOPUPS, state.topups);
+          }
+          updateSyncChannelBadge(true, "Kênh đồng bộ: Cloud Firebase (đa thiết bị 5s)");
+          return true;
+        } catch (e) {
+          updateSyncChannelBadge(false, "Kênh đồng bộ: Lỗi Cloud — đang dùng LocalStorage");
+          return false;
+        } finally {
+          cloudBusy = false;
+        }
+      }
+
       function loadAllData() {
         state.users = ensureSeedAdmin().map((u) => ({
           ...u,
@@ -1770,16 +1906,19 @@
       function saveUsersAndBroadcast() {
         writeStore(STORAGE_KEY_USERS, state.users);
         broadcastSync();
+        if (getCloudUrl()) pushToCloud();
       }
 
       function saveOrdersAndBroadcast() {
         writeStore(STORAGE_KEY_ORDERS, state.orders);
         broadcastSync();
+        if (getCloudUrl()) pushToCloud();
       }
 
       function saveTopupsAndBroadcast() {
         writeStore(STORAGE_KEY_TOPUPS, state.topups);
         broadcastSync();
+        if (getCloudUrl()) pushToCloud();
       }
 
       function broadcastSync() {
@@ -1882,13 +2021,18 @@
       }
 
       // Auto-sync every 5 seconds
-      function performSync(showFeedback = false) {
+      async function performSync(showFeedback = false) {
         const dot = document.getElementById("sync-dot");
         const label = document.getElementById("sync-label");
         if (dot) dot.classList.add("syncing");
         if (label) label.textContent = "Đang đồng bộ...";
 
         loadAllData();
+        if (getCloudUrl()) {
+          await pullFromCloudAndMerge();
+        } else {
+          updateSyncChannelBadge(false, "Kênh đồng bộ: Trình duyệt (chỉ cùng máy)");
+        }
 
         // Check if current logged-in user still exists (except admin)
         if (state.sessionUser && !isAdmin(state.sessionUser)) {
@@ -2116,7 +2260,7 @@
       function renderAdminPanel() {
         if (!isAdmin(state.sessionUser)) return;
 
-        const nonAdminUsers = state.users.filter((u) => !isAdmin(u.username));
+        const nonAdminUsers = state.users.filter((u) => u.username.toLowerCase() !== ADMIN_NAME.toLowerCase());
         const allOrders = state.orders
           .slice()
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -2396,7 +2540,8 @@
             accPass,
             contact,
             status: "Chờ xử lý",
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
           };
           state.orders.push(order);
           saveOrdersAndBroadcast();
@@ -2480,7 +2625,8 @@
             serial,
             pin,
             status: "Chờ admin duyệt",
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
           };
           state.topups.push(record);
           saveTopupsAndBroadcast();
@@ -2508,8 +2654,51 @@
             document.getElementById("admin-users-view").style.display = view === "users" ? "block" : "none";
             const topupsView = document.getElementById("admin-topups-view");
             if (topupsView) topupsView.style.display = view === "topups" ? "block" : "none";
+            const cloudView = document.getElementById("admin-cloud-view");
+            if (cloudView) cloudView.style.display = view === "cloud" ? "block" : "none";
+            if (view === "cloud") {
+              const inp = document.getElementById("cloud-url-input");
+              if (inp) inp.value = getCloudUrl();
+            }
           });
         });
+
+        const saveCloudBtn = document.getElementById("save-cloud-url-btn");
+        if (saveCloudBtn) {
+          saveCloudBtn.addEventListener("click", async () => {
+            const raw = document.getElementById("cloud-url-input").value;
+            const clean = normalizeCloudUrl(raw);
+            if (!clean) {
+              showToast("Vui lòng nhập URL https:// hợp lệ của Firebase Realtime Database.", "error");
+              return;
+            }
+            writeStore(STORAGE_KEY_CLOUD_URL, clean);
+            showToast("Đã lưu Cloud URL, đang đồng bộ...", "info");
+            await performSync(true);
+          });
+        }
+
+        const pushCloudBtn = document.getElementById("push-cloud-btn");
+        if (pushCloudBtn) {
+          pushCloudBtn.addEventListener("click", async () => {
+            if (!getCloudUrl()) {
+              showToast("Hãy nhập và lưu URL Cloud trước.", "error");
+              return;
+            }
+            const ok = await pushToCloud();
+            showToast(ok ? "Đã đẩy toàn bộ dữ liệu lên Cloud!" : "Đẩy dữ liệu thất bại, kiểm tra URL/quyền Firebase.", ok ? "success" : "error");
+          });
+        }
+
+        const clearCloudBtn = document.getElementById("clear-cloud-btn");
+        if (clearCloudBtn) {
+          clearCloudBtn.addEventListener("click", () => {
+            writeStore(STORAGE_KEY_CLOUD_URL, "");
+            document.getElementById("cloud-url-input").value = "";
+            updateSyncChannelBadge(false, "Kênh đồng bộ: Trình duyệt (chỉ cùng máy)");
+            showToast("Đã ngắt kết nối Cloud.", "info");
+          });
+        }
 
         // Event delegation for dynamic table buttons
         document.body.addEventListener("click", (e) => {
@@ -2566,9 +2755,11 @@
             const topup = state.topups.find((t) => t.id === id);
             if (topup && topup.status !== "Thành công" && topup.status !== "Từ chối") {
               topup.status = "Thành công";
+              topup.updatedAt = new Date().toISOString();
               const targetUser = state.users.find((u) => u.username === topup.owner);
               if (targetUser) {
                 targetUser.balance = (Number(targetUser.balance) || 0) + (Number(topup.amount) || 0);
+                targetUser.updatedAt = new Date().toISOString();
               }
               saveUsersAndBroadcast();
               saveTopupsAndBroadcast();
@@ -2594,6 +2785,7 @@
                 const topup = state.topups.find((t) => t.id === id);
                 if (topup && topup.status !== "Thành công" && topup.status !== "Từ chối") {
                   topup.status = "Từ chối";
+                  topup.updatedAt = new Date().toISOString();
                   saveTopupsAndBroadcast();
                   renderTopupPanel();
                   renderAdminPanel();
@@ -2633,6 +2825,7 @@
             const order = state.orders.find((o) => o.id === id);
             if (order) {
               order.status = sel.value;
+              order.updatedAt = new Date().toISOString();
               saveOrdersAndBroadcast();
               renderAdminPanel();
               renderAccountPanel();
