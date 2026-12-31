@@ -1854,6 +1854,21 @@
     </div>
   </div>
 
+  <!-- Maintenance Notice Modal -->
+  <div class="modal-backdrop" id="maintenance-modal" role="dialog" aria-modal="true" aria-labelledby="maint-title">
+    <div class="modal-card glass-strong" style="max-width: 420px; text-align: center; border-color: rgba(251, 191, 36, 0.45);">
+      <div style="width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 18px; background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.4); display: flex; align-items: center; justify-content: center; color: #fbbf24;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <h3 id="maint-title" style="font-size: 1.35rem; font-weight: 800; letter-spacing: 0.03em; color: #fde68a; margin-bottom: 8px;">WED DANG FIX LOI</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">Hệ thống đang được kiểm tra và sửa lỗi. Bạn có thể bỏ qua thông báo này trong 3 tiếng.</p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" id="maint-skip-3h-btn" style="width: auto; padding: 10px 18px;">Bỏ qua 3 tiếng</button>
+        <button type="button" class="btn btn-ghost" id="maint-close-btn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" aria-live="polite"></div>
 
   <script>
@@ -1866,18 +1881,11 @@
       const STORAGE_KEY_SPINS = "vipismod_spins_v1";
       const STORAGE_KEY_SESSION = "vipismod_session_v1";
       const STORAGE_KEY_CLOUD_URL = "vipismod_cloud_url_v1";
+      const STORAGE_KEY_MAINT_UNTIL = "vipismod_maint_skip_until_v1";
+      const MAINT_SKIP_MS = 3 * 60 * 60 * 1000;
+      const ADMIN_DAILY_SPINS = 367;
+      const MEMBER_DAILY_SPINS = 1;
       const SYNC_INTERVAL_MS = 5000;
-
-      // Cấu hình Firebase Web App (project: vipismod2036)
-      const firebaseConfig = {
-        apiKey: "AIzaSyAEmAwduJB9k1_Iin6c_xdbWneK-N37mA0",
-        authDomain: "vipismod2036.firebaseapp.com",
-        projectId: "vipismod2036",
-        storageBucket: "vipismod2036.firebasestorage.app",
-        messagingSenderId: "1030080641215",
-        appId: "1:1030080641215:web:5db2b2be659fd989beee0a",
-        measurementId: "G-TLHZKP3NV7"
-      };
 
       // URL Realtime Database mặc định của project vipismod2036
       // (Nếu bạn tạo database ở Singapore, đổi sang: https://vipismod2036-default-rtdb.asia-southeast1.firebasedatabase.app)
@@ -2523,17 +2531,28 @@
         return y + "-" + m + "-" + day;
       }
 
+      function getDailySpinLimit(username) {
+        return isAdmin(username) ? ADMIN_DAILY_SPINS : MEMBER_DAILY_SPINS;
+      }
+
+      function getSpinsUsedToday(username) {
+        if (!username) return 0;
+        const today = getTodayKey(new Date());
+        return state.spins.filter(
+          (sp) => sp.owner === username && getTodayKey(sp.createdAt) === today
+        ).length;
+      }
+
       function hasSpunToday(username) {
         if (!username) return false;
-        const today = getTodayKey(new Date());
-        return state.spins.some(
-          (sp) => sp.owner === username && getTodayKey(sp.createdAt) === today
-        );
+        return getSpinsUsedToday(username) >= getDailySpinLimit(username);
       }
 
       function updateWheelSpinAvailability() {
         if (!state.sessionUser) return;
-        const used = hasSpunToday(state.sessionUser);
+        const limit = getDailySpinLimit(state.sessionUser);
+        const usedCount = getSpinsUsedToday(state.sessionUser);
+        const remaining = Math.max(0, limit - usedCount);
         const btn1 = document.getElementById("wheel-spin-btn");
         const btn2 = document.getElementById("wheel-spin-center-btn");
         const textEl = document.getElementById("wheel-limit-text");
@@ -2541,7 +2560,7 @@
 
         if (isSpinning) return;
 
-        if (used) {
+        if (remaining <= 0) {
           if (btn1) {
             btn1.disabled = true;
             btn1.style.opacity = "0.6";
@@ -2552,7 +2571,7 @@
             btn2.textContent = "HẾT";
           }
           if (textEl) {
-            textEl.innerHTML = "Lượt quay hôm nay: <strong>0/1</strong> — Hẹn bạn quay lại vào ngày mai.";
+            textEl.innerHTML = "Lượt quay hôm nay: <strong>0/" + limit + "</strong> — Hẹn bạn quay lại vào ngày mai.";
           }
           if (noteEl) {
             noteEl.style.borderColor = "rgba(251, 191, 36, 0.35)";
@@ -2570,7 +2589,7 @@
             btn2.textContent = "QUAY";
           }
           if (textEl) {
-            textEl.innerHTML = "Lượt quay hôm nay: <strong>1/1</strong> (mỗi ngày chỉ quay 1 lần)";
+            textEl.innerHTML = "Lượt quay hôm nay: <strong>" + remaining + "/" + limit + "</strong>" + (limit === 1 ? " (mỗi ngày chỉ quay 1 lần)" : "");
           }
           if (noteEl) {
             noteEl.style.borderColor = "rgba(56, 189, 248, 0.25)";
@@ -2730,7 +2749,8 @@
         loadAllData();
         if (hasSpunToday(state.sessionUser)) {
           updateWheelSpinAvailability();
-          showToast("Mỗi ngày chỉ được quay 1 lần! Hãy quay lại vào ngày mai.", "error");
+          const lim = getDailySpinLimit(state.sessionUser);
+          showToast("Bạn đã dùng hết " + lim + " lượt quay hôm nay! Hãy quay lại vào ngày mai.", "error");
           return;
         }
         isSpinning = true;
@@ -3398,6 +3418,23 @@
           if (e.target.id === "prize-modal") e.target.classList.remove("open");
         });
 
+        // Maintenance notice modal controls
+        const maintModal = document.getElementById("maintenance-modal");
+        const maintSkipBtn = document.getElementById("maint-skip-3h-btn");
+        const maintCloseBtn = document.getElementById("maint-close-btn");
+        if (maintSkipBtn) {
+          maintSkipBtn.addEventListener("click", () => {
+            writeStore(STORAGE_KEY_MAINT_UNTIL, Date.now() + MAINT_SKIP_MS);
+            if (maintModal) maintModal.classList.remove("open");
+            showToast("Đã bỏ qua thông báo bảo trì trong 3 tiếng.", "info");
+          });
+        }
+        if (maintCloseBtn) {
+          maintCloseBtn.addEventListener("click", () => {
+            if (maintModal) maintModal.classList.remove("open");
+          });
+        }
+
         // Modal controls
         document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
         document.getElementById("confirm-ok").addEventListener("click", () => {
@@ -3441,6 +3478,11 @@
         renderWheelLegend();
         drawWheel();
         renderAppShell();
+        const skipUntil = Number(readStore(STORAGE_KEY_MAINT_UNTIL, 0)) || 0;
+        if (Date.now() >= skipUntil) {
+          const mm = document.getElementById("maintenance-modal");
+          if (mm) mm.classList.add("open");
+        }
         fetchPublicIp();
         performSync(false);
         startSyncLoop();
@@ -3448,27 +3490,6 @@
 
       init();
     })();
-  </script>
-  <script type="module">
-    try {
-      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
-      const { getAnalytics, isSupported } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js");
-      const app = initializeApp({
-        apiKey: "AIzaSyAEmAwduJB9k1_Iin6c_xdbWneK-N37mA0",
-        authDomain: "vipismod2036.firebaseapp.com",
-        projectId: "vipismod2036",
-        storageBucket: "vipismod2036.firebasestorage.app",
-        messagingSenderId: "1030080641215",
-        appId: "1:1030080641215:web:5db2b2be659fd989beee0a",
-        measurementId: "G-TLHZKP3NV7"
-      });
-      if (await isSupported()) {
-        getAnalytics(app);
-      }
-      window.__vipismodFirebaseApp = app;
-    } catch (e) {
-      // Offline / blocked network fallback
-    }
   </script>
 </body>
 </html>
